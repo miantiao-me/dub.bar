@@ -4,6 +4,10 @@ English | [简体中文](README.zh-CN.md)
 
 Track link clicks, leads, sales, and revenue from [Dub](https://dub.co/), and shorten clipboard URLs in one click from [Metrix.Bar](https://metrix.bar/).
 
+|                                 Light                                  |                                 Dark                                 |
+| :--------------------------------------------------------------------: | :------------------------------------------------------------------: |
+| <img alt="Dub dashboard light theme" src="docs/overview-light.webp" /> | <img alt="Dub dashboard dark theme" src="docs/overview-dark.webp" /> |
+
 ## What You Can Do
 
 - **Keep 24-hour clicks in your menu bar**: See your last 24 hours of link clicks at a glance, with quick menu actions to open the panel or refresh.
