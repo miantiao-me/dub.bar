@@ -1,0 +1,57 @@
+<bar protocol-version="0" min-app-version="0.2.0"
+     widget="true"
+     category="analytics"
+     version="1.2.0"
+     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTMyIDY0YzE3LjY3MyAwIDMyLTE0LjMyNyAzMi0zMiAwLTExLjg0NC02LjQzNS0yMi4xODYtMTYtMjcuNzE5VjQ4aC04di0yLjE0QTE1LjkgMTUuOSAwIDAgMSAzMiA0OGMtOC44MzcgMC0xNi03LjE2My0xNi0xNnM3LjE2My0xNiAxNi0xNmMyLjkxNCAwIDUuNjQ3Ljc4IDggMi4xNFYxLjAwOEEzMiAzMiAwIDAgMCAzMiAwQzE0LjMyNyAwIDAgMTQuMzI3IDAgMzJzMTQuMzI3IDMyIDMyIDMyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
+     description="Track Dub link clicks, leads and sales."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/dub.bar"
+     id="dub"
+     title="Dub"
+     refresh="10m"
+     material="glass">
+
+  <locale lang="zh-Hans" description="跟踪 Dub 链接的点击、潜在客户和销售数据。" />
+  <locale lang="zh-Hant" description="追蹤 Dub 連結的點擊、潛在客戶與銷售資料。" />
+  <locale lang="ja" description="Dub リンクのクリック数、リード、販売数を追跡します。" />
+  <locale lang="ko" description="Dub 링크의 클릭, 리드 및 판매 현황을 추적합니다." />
+
+  <permissions>
+    <network origin="https://api.dub.co" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="apiKey"
+           type="secret"
+           label="API Key"
+           required="true"
+           help="Create a key in [Dub settings](https://app.dub.co/settings/tokens). Analytics endpoints require a Pro plan or higher.">
+      <locale lang="zh-Hans" label="API 密钥" help="在 [Dub 设置](https://app.dub.co/settings/tokens)中创建密钥。分析接口需要 Pro 或更高套餐。" />
+      <locale lang="zh-Hant" label="API 金鑰" help="在 [Dub 設定](https://app.dub.co/settings/tokens)中建立金鑰。分析端點需要 Pro 或更高方案。" />
+      <locale lang="ja" label="API キー" help="[Dub の設定](https://app.dub.co/settings/tokens)でキーを作成してください。分析エンドポイントには Pro 以上のプランが必要です。" />
+      <locale lang="ko" label="API 키" help="[Dub 설정](https://app.dub.co/settings/tokens)에서 키를 만드세요. 분석 엔드포인트를 사용하려면 Pro 이상의 요금제가 필요합니다." />
+    </input>
+    <input name="domain"
+           type="string"
+           label="Domain"
+           placeholder="dub.sh"
+           help="Optional. Limits analytics and creates links on this domain. New links use dub.sh when empty.">
+      <locale lang="zh-Hans" label="域名" help="可选。仅统计此域名的分析数据，并在此域名下创建链接。留空时，新链接使用 dub.sh。" />
+      <locale lang="zh-Hant" label="網域" help="選填。僅統計此網域的分析資料，並在此網域下建立連結。留空時，新連結使用 dub.sh。" />
+      <locale lang="ja" label="ドメイン" help="任意。分析対象をこのドメインに限定し、このドメインでリンクを作成します。空欄の場合、新しいリンクには dub.sh を使用します。" />
+      <locale lang="ko" label="도메인" help="선택 사항입니다. 분석 대상을 이 도메인으로 제한하고 이 도메인에서 링크를 만듭니다. 비워 두면 새 링크에 dub.sh를 사용합니다." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires a Dub API token with analytics permissions (Dub Pro plan or higher). Create an API key in Dub settings (https://app.dub.co/settings/tokens) and paste it into the API Key field. Optionally specify a custom domain to filter analytics and create short links.]]>
+    <locale lang="zh-Hans"><![CDATA[需要具有分析权限的 Dub API 令牌（Dub Pro 或更高套餐）。在 Dub 设置（https://app.dub.co/settings/tokens）中创建 API 密钥，并粘贴到“API 密钥”字段中。可选填写自定义域名，用于筛选分析数据并创建短链接。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要具有分析權限的 Dub API 權杖（Dub Pro 或更高方案）。在 Dub 設定（https://app.dub.co/settings/tokens）中建立 API 金鑰，並貼到「API 金鑰」欄位中。可選填自訂網域以篩選分析資料並建立短連結。]]></locale>
+    <locale lang="ja"><![CDATA[分析権限を持つ Dub API トークン（Dub Pro 以上のプラン）が必要です。Dub の設定（https://app.dub.co/settings/tokens）で API キーを作成し、「API キー」欄に貼り付けてください。任意でカスタムドメインを指定すると、分析の絞り込みと短縮リンクの作成に使用されます。]]></locale>
+    <locale lang="ko"><![CDATA[분석 권한이 있는 Dub API 토큰(Dub Pro 이상 요금제)이 필요합니다. Dub 설정(https://app.dub.co/settings/tokens)에서 API 키를 만들어 "API 키" 필드에 붙여넣으세요. 선택적으로 사용자 지정 도메인을 입력하면 분석 필터링과 단축 링크 생성에 사용됩니다.]]></locale>
+  </docs>
+
+  <script apis="app localStorage shell clipboard"><![CDATA[
+__WORKER__
+]]></script>
+</bar>

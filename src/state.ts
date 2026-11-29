@@ -1,0 +1,508 @@
+import { batch, signal } from "@preact/signals";
+import { bucketize, countryName, SPANS, spanWindow } from "./format.ts";
+import { fill, tr } from "./i18n.ts";
+import type { MetrixEnv } from "./metrix.d.ts";
+
+export interface CounterStats {
+  clicks: number;
+  leads: number;
+  sales: number;
+  revenue: number;
+}
+
+export interface RankRow {
+  x: string;
+  y: number;
+  tip?: string;
+}
+
+export interface SiteState {
+  cur: CounterStats;
+  prev: CounterStats;
+  clicks: number[];
+  day: number | null;
+  links: RankRow[] | null;
+  referrers: RankRow[] | null;
+  countries: RankRow[] | null;
+  loaded: boolean;
+  statsAvailable: boolean;
+  seriesAvailable: boolean;
+  err: string;
+}
+
+export interface LinkState {
+  phase: "idle" | "busy" | "copied" | "ready";
+  result: string;
+  error: string;
+}
+
+interface StoredConfig {
+  range: number;
+}
+
+interface Session {
+  key: string | null;
+  domain: string;
+  apiKey: string;
+}
+
+interface RangeSnapshot {
+  site: SiteState;
+  buckets: Date[];
+  loadedAt: number;
+}
+
+interface TopRow {
+  x: string;
+  y: number;
+  raw: Record<string, unknown>;
+}
+
+const EMPTY_COUNTERS: CounterStats = { clicks: 0, leads: 0, sales: 0, revenue: 0 };
+
+function loadConfig(): StoredConfig {
+  const base: StoredConfig = { range: 0 };
+  try {
+    const parsed = JSON.parse(localStorage.getItem("dub.cfg") || "{}") as Partial<StoredConfig>;
+    Object.assign(base, parsed);
+  } catch {
+    // Use default config when localStorage is empty or unavailable.
+  }
+  base.range = Math.min(Math.max(base.range | 0, 0), SPANS.length - 1);
+  return base;
+}
+
+export const cfg = signal<StoredConfig>(loadConfig());
+
+export function patchCfg(patch: Partial<StoredConfig>): void {
+  cfg.value = { ...cfg.value, ...patch };
+  try {
+    localStorage.setItem("dub.cfg", JSON.stringify(cfg.value));
+  } catch {
+    // Ignore quota or disabled localStorage errors.
+  }
+}
+
+function optionalSecret(name: string): string {
+  try {
+    return $metrix.secret(name) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function emptySite(): SiteState {
+  return {
+    cur: { ...EMPTY_COUNTERS },
+    prev: { ...EMPTY_COUNTERS },
+    clicks: [],
+    day: null,
+    links: null,
+    referrers: null,
+    countries: null,
+    loaded: false,
+    statsAvailable: false,
+    seriesAvailable: false,
+    err: "",
+  };
+}
+
+let session: Session = { key: null, domain: "", apiKey: "" };
+export const site = signal<SiteState>(emptySite());
+export const loading = signal(0);
+export const loadedAt = signal(0);
+export const buckets = signal<Date[]>([]);
+let gen = 0;
+let controller: AbortController | null = null;
+const rangeCache = new Map<number, RangeSnapshot>();
+
+export const configured = (): boolean => Boolean(session.apiKey);
+export const sessionDomain = (): string => session.domain;
+export const dashboardURL = (): string => "https://app.dub.co";
+
+export const linkDraft = signal("");
+const IDLE_LINK: LinkState = { phase: "idle", result: "", error: "" };
+export const linkState = signal<LinkState>(IDLE_LINK);
+let linkController: AbortController | null = null;
+let draftRevision = 0;
+let clipboardEpoch = 0;
+
+export function bumpClipboardEpoch(): void {
+  clipboardEpoch++;
+}
+
+export function validURL(text: unknown): string {
+  try {
+    const url = new URL(String(text).trim());
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+      ? url.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function isServiceLink(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.host === new URL(`https://${session.domain || "dub.sh"}`).host &&
+      parsed.pathname !== "/"
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function editLink(value: string): void {
+  if (linkState.value.phase === "busy") return;
+  draftRevision++;
+  batch(() => {
+    linkDraft.value = value;
+    linkState.value = IDLE_LINK;
+  });
+}
+
+function resetLink(): void {
+  clipboardEpoch++;
+  if (linkController) {
+    linkController.abort();
+    linkController = null;
+  }
+  draftRevision++;
+  batch(() => {
+    linkDraft.value = "";
+    linkState.value = IDLE_LINK;
+  });
+}
+
+export function initEndpoints(env?: MetrixEnv): void {
+  const inputs = env?.inputs ?? {};
+  const rawDomain = inputs.domain;
+  const domain = (typeof rawDomain === "string" ? rawDomain : "").trim();
+  const apiKey = optionalSecret("apiKey").trim();
+  const key = `${domain}\n${apiKey}`;
+  if (key === session.key) return;
+  session = { key, domain, apiKey };
+  resetLink();
+  gen++;
+  if (controller) controller.abort();
+  controller = null;
+  rangeCache.clear();
+  batch(() => {
+    site.value = emptySite();
+    loadedAt.value = 0;
+    loading.value = 0;
+  });
+}
+
+// Server text may echo the request, so the secret never reaches the panel.
+function redact(msg: unknown, secret: string): string {
+  const text = String(msg);
+  return (secret ? text.split(secret).join("•••") : text).slice(0, 200);
+}
+
+function httpError(status: number, body: string): string {
+  if (status === 401) return tr("The API key was rejected.");
+  if (status === 429) return tr("Dub rate limit reached. Try again later.");
+  try {
+    const parsed = JSON.parse(body) as { error?: { message?: unknown } };
+    if (parsed.error?.message) return redact(parsed.error.message, session.apiKey);
+  } catch {
+    // Ignore non-JSON error bodies.
+  }
+  return fill(tr("Dub request failed: HTTP {status}"), { status });
+}
+
+async function analytics(params: Record<string, string>, signal: AbortSignal): Promise<unknown> {
+  const query = new URLSearchParams(params);
+  if (session.domain) query.set("domain", session.domain);
+  query.set("timezone", $metrix.timeZone || "UTC");
+  const res = await fetch(`https://api.dub.co/analytics?${query.toString()}`, {
+    headers: { Authorization: `Bearer ${session.apiKey}` },
+    signal,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(httpError(res.status, text));
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error(tr("Invalid Dub response."));
+  }
+}
+
+const iso = (ms: number): string => new Date(ms).toISOString();
+
+const num = (value: unknown): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+};
+
+function metric(value: unknown): number {
+  if (
+    (typeof value !== "number" && typeof value !== "string") ||
+    String(value).trim() === "" ||
+    !Number.isFinite(Number(value)) ||
+    Number(value) < 0
+  ) {
+    throw new Error(tr("Invalid Dub response."));
+  }
+  return Number(value);
+}
+
+function totals(raw: unknown): CounterStats {
+  const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+  return {
+    clicks: metric(o?.clicks),
+    leads: metric(o?.leads),
+    sales: metric(o?.sales),
+    revenue: metric(o?.saleAmount) / 100,
+  };
+}
+
+function list(raw: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(raw)) throw new Error(tr("Invalid Dub response."));
+  return raw as Record<string, unknown>[];
+}
+
+const textValue = (value: unknown): string =>
+  typeof value === "string" || typeof value === "number" ? String(value) : "";
+
+const timeValue = (value: unknown): string | number | null =>
+  typeof value === "string" || typeof value === "number" ? value : null;
+
+async function top(
+  groupBy: string,
+  field: string,
+  from: number,
+  now: number,
+  signal: AbortSignal,
+): Promise<TopRow[]> {
+  const rows = list(
+    await analytics({ event: "clicks", groupBy, start: iso(from), end: iso(now) }, signal),
+  );
+  return rows.slice(0, 6).map((row) => ({
+    x: textValue(row[field]),
+    y: num(row.clicks),
+    raw: row,
+  }));
+}
+
+const linkLabel = (row: TopRow): string =>
+  (textValue(row.raw.shortLink) || row.x).replace(/^https?:\/\//, "");
+
+const referrer = (raw: string): string =>
+  raw === "" || raw === "(direct)" ? tr("Direct") : raw.replace(/^www\./, "");
+
+export const stale = (): boolean => loadedAt.value === 0 || Date.now() - loadedAt.value > 60e3;
+
+function launch(task: Promise<void>): void {
+  void Promise.resolve(task).catch(() => {});
+}
+
+export function launchRefresh(): void {
+  launch(refresh());
+}
+
+export async function refresh(): Promise<void> {
+  if (!configured()) return;
+  if (controller) controller.abort();
+  const ctl = new AbortController();
+  controller = ctl;
+  const timer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 20_000);
+  const currentGen = ++gen;
+  const sp = SPANS[cfg.value.range];
+  const now = Date.now();
+  const [from, , bks] = spanWindow(sp, new Date(now));
+  loading.value = 1;
+  $metrix.invalidate();
+  const sig = ctl.signal;
+  const span = { start: iso(from), end: iso(now) };
+  const before = { start: iso(from - (now - from)), end: iso(from) };
+  const res = await Promise.allSettled([
+    analytics({ event: "composite", groupBy: "count", ...span }, sig).then(totals),
+    analytics({ event: "composite", groupBy: "count", ...before }, sig).then(totals),
+    analytics({ event: "clicks", groupBy: "timeseries", ...span }, sig).then(list),
+    top("top_links", "shortLink", from, now, sig),
+    top("referers", "referer", from, now, sig),
+    top("countries", "country", from, now, sig),
+    // The tray always reads the last 24 hours.
+    sp.hours
+      ? Promise.resolve(null)
+      : analytics({ event: "clicks", groupBy: "count", interval: "24h" }, sig).then((raw) => {
+          const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+          return { clicks: metric(o?.clicks) };
+        }),
+  ]);
+  clearTimeout(timer);
+  if (currentGen !== gen) return;
+  controller = null;
+
+  const failed = res.find((item): item is PromiseRejectedResult => item.status === "rejected");
+  const prevSite = site.value;
+  const reason = failed?.reason as { message?: unknown } | undefined;
+  const next: Partial<SiteState> = {
+    loaded: true,
+    err: failed ? String(reason?.message ?? failed.reason) : "",
+  };
+
+  if (res[0].status === "fulfilled" && res[1].status === "fulfilled") {
+    next.cur = res[0].value;
+    next.prev = res[1].value;
+    next.statsAvailable = true;
+  }
+
+  const nextBuckets = res[2].status === "fulfilled" ? bks : null;
+  if (res[2].status === "fulfilled") {
+    next.clicks = bucketize(
+      res[2].value.map((row) => ({ x: timeValue(row.start), y: row.clicks })),
+      bks,
+      sp.hours,
+    );
+    next.seriesAvailable = true;
+  }
+
+  if (sp.hours && res[0].status === "fulfilled") {
+    next.day = res[0].value.clicks;
+  } else if (!sp.hours && res[6].status === "fulfilled" && res[6].value) {
+    next.day = res[6].value.clicks;
+  }
+
+  next.links =
+    res[3].status === "fulfilled"
+      ? res[3].value.map((row) => {
+          const tip = textValue(row.raw.url);
+          return tip ? { x: linkLabel(row), y: row.y, tip } : { x: linkLabel(row), y: row.y };
+        })
+      : (prevSite.links ?? []);
+  next.referrers =
+    res[4].status === "fulfilled"
+      ? res[4].value.map((row) => ({ x: referrer(row.x), y: row.y }))
+      : (prevSite.referrers ?? []);
+  next.countries =
+    res[5].status === "fulfilled"
+      ? res[5].value.map((row) => ({ x: countryName(row.x), y: row.y }))
+      : (prevSite.countries ?? []);
+
+  batch(() => {
+    loading.value = 0;
+    if (nextBuckets) buckets.value = nextBuckets;
+    site.value = { ...prevSite, ...next };
+    if (!failed) loadedAt.value = Date.now();
+  });
+  $metrix.invalidate();
+}
+
+export function setRange(index: number): void {
+  if (index < 0 || index >= SPANS.length || index === cfg.value.range) return;
+  rangeCache.set(cfg.value.range, {
+    site: site.value,
+    buckets: buckets.value,
+    loadedAt: loadedAt.value,
+  });
+  patchCfg({ range: index });
+  const hit = rangeCache.get(index);
+  gen++;
+  if (controller) controller.abort();
+  controller = null;
+  batch(() => {
+    loading.value = 0;
+    site.value = hit ? hit.site : emptySite();
+    buckets.value = hit ? hit.buckets : [];
+    loadedAt.value = hit ? hit.loadedAt : 0;
+  });
+  if (stale()) launchRefresh();
+  $metrix.invalidate();
+}
+
+async function createLink(url: string, signal: AbortSignal): Promise<string> {
+  const res = await fetch("https://api.dub.co/links", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url, domain: session.domain || "dub.sh" }),
+    signal,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(httpError(res.status, text));
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(tr("Invalid Dub link response."));
+  }
+  const short = validURL((data as { shortLink?: unknown } | null)?.shortLink);
+  if (!short) throw new Error(tr("Invalid Dub link response."));
+  return short;
+}
+
+export async function prefillLink(): Promise<void> {
+  const epoch = ++clipboardEpoch;
+  const revision = draftRevision;
+  try {
+    const text = await navigator.clipboard.readText();
+    const url = validURL(text);
+    const st = linkState.value;
+    if (
+      epoch === clipboardEpoch &&
+      revision === draftRevision &&
+      st.phase !== "busy" &&
+      url &&
+      url !== st.result
+    ) {
+      editLink(url);
+    }
+  } catch {
+    // Clipboard access is optional; typing still works.
+  }
+}
+
+export async function shortenLink(): Promise<void> {
+  const st = linkState.value;
+  if (st.phase === "busy" || !configured()) return;
+  const url = validURL(linkDraft.value);
+  if (!url) {
+    linkState.value = { ...st, error: tr("Enter an HTTP or HTTPS URL.") };
+    return;
+  }
+  const key = session.key;
+  const revision = draftRevision;
+  const current = (): boolean => key === session.key && revision === draftRevision;
+  const ctl = new AbortController();
+  linkController = ctl;
+  const timer = setTimeout(() => ctl.abort(), 15_000);
+  linkState.value = { phase: "busy", result: st.result, error: "" };
+  try {
+    const short = st.result || (isServiceLink(url) ? url : await createLink(url, ctl.signal));
+    if (!current()) return;
+    try {
+      await navigator.clipboard.writeText(short);
+      if (current()) linkState.value = { phase: "copied", result: short, error: "" };
+    } catch {
+      if (current()) {
+        linkState.value = {
+          phase: "ready",
+          result: short,
+          error: tr("Link created. Couldn't copy it. Click to copy again."),
+        };
+      }
+    }
+  } catch (error) {
+    if (current()) {
+      const message = error instanceof Error ? error.message : String(error);
+      linkState.value = {
+        phase: "idle",
+        result: st.result,
+        error: ctl.signal.aborted ? tr("The request timed out. Try again.") : message,
+      };
+    }
+  } finally {
+    clearTimeout(timer);
+    if (linkController === ctl) linkController = null;
+  }
+}
