@@ -32,19 +32,8 @@ Track link clicks, leads, sales, and revenue from [Dub](https://dub.co/), and sh
 ## Privacy & Permissions
 
 - **API key stays local**: Your Dub API key is kept in your OS Keychain, sent only to `https://api.dub.co`, and redacted from server error messages.
-- **Network access**: Connects only to `https://api.dub.co` and `https://esm.sh` (for cached runtime libraries).
+- **Network access**: Connects only to `https://api.dub.co`.
 - **Clipboard**: Reads the clipboard on panel expand to prefill HTTP(S) URLs and writes shortened links back when you click the button.
-
-## Development
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-The build writes the importable bundle to `dist/dub.bar`.
 
 ## License
 

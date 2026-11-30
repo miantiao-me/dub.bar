@@ -32,19 +32,8 @@
 ## 隐私与权限
 
 - **密钥仅存本地**：API 密钥保存在系统钥匙串中，仅发送至 `https://api.dub.co`，并在展示服务端错误时自动脱敏。
-- **网络范围**：仅连接 `https://api.dub.co` 与 `https://esm.sh`（供 Metrix.Bar 缓存运行时依赖）。
+- **网络范围**：仅连接 `https://api.dub.co`。
 - **剪贴板**：展开面板时读取剪贴板以自动预填 HTTP(S) 链接，点击缩链按钮后将短链写回剪贴板。
-
-## 开发
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-构建产物输出至 `dist/dub.bar`。
 
 ## 许可证
 
