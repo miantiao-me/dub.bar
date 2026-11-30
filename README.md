@@ -4,9 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 Track link clicks, leads, sales, and revenue from [Dub](https://dub.co/), and shorten clipboard URLs in one click from [Metrix.Bar](https://metrix.bar/).
 
-|                                 Light                                  |                                 Dark                                 |
-| :--------------------------------------------------------------------: | :------------------------------------------------------------------: |
-| <img alt="Dub dashboard light theme" src="docs/overview-light.webp" /> | <img alt="Dub dashboard dark theme" src="docs/overview-dark.webp" /> |
+|                                                                                                                    Panel                                                                                                                    |                                                                                                                    Widget (Large)                                                                                                                    |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-light.webp" /><img alt="Dub panel" src="docs/overview-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/widget-light.webp" /><img alt="Dub large desktop widget" src="docs/widget-light.webp" /></picture> |
 
 ## What You Can Do
 
