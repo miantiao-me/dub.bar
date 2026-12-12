@@ -17,7 +17,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.2.0+** 与支持分析接口的 Dub 账号（**Dub Pro** 或更高套餐）。下载 [dub.bar](dist/dub.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.4.1+** 与支持分析接口的 Dub 账号（**Dub Pro** 或更高套餐）。下载 [dub.bar](dist/dub.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 打开 Metrix.Bar 中的看板设置并填写：
    - **API 密钥**：在 [Dub 设置](https://app.dub.co/settings/tokens)中创建密钥（安全保存在系统钥匙串中）。
    - **域名**（可选）：填写后仅统计该域名的分析数据，并在该域名下创建短链；留空则统计全部链接，新建短链默认使用 `dub.sh`。

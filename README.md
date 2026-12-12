@@ -17,7 +17,7 @@ Track link clicks, leads, sales, and revenue from [Dub](https://dub.co/), and sh
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.2.0+** and a Dub account with analytics API access (**Dub Pro** plan or higher). Download [dub.bar](dist/dub.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.1+** and a Dub account with analytics API access (**Dub Pro** plan or higher). Download [dub.bar](dist/dub.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Open the dashboard settings in Metrix.Bar and enter:
    - **API Key**: Create a key in [Dub settings](https://app.dub.co/settings/tokens) (stored securely in your OS Keychain).
    - **Domain** _(optional)_: Limit analytics to a custom domain and create new short links on it. Leave empty to view all links and create new links on `dub.sh`.

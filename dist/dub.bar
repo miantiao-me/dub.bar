@@ -1,7 +1,8 @@
-<bar protocol-version="0" min-app-version="0.2.0"
+<bar protocol-version="0" min-app-version="0.4.1"
      widget="true"
+     notch="true"
      category="analytics"
-     version="1.2.0"
+     version="1.3.0"
      icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTMyIDY0YzE3LjY3MyAwIDMyLTE0LjMyNyAzMi0zMiAwLTExLjg0NC02LjQzNS0yMi4xODYtMTYtMjcuNzE5VjQ4aC04di0yLjE0QTE1LjkgMTUuOSAwIDAgMSAzMiA0OGMtOC44MzcgMC0xNi03LjE2My0xNi0xNnM3LjE2My0xNiAxNi0xNmMyLjkxNCAwIDUuNjQ3Ljc4IDggMi4xNFYxLjAwOEEzMiAzMiAwIDAgMCAzMiAwQzE0LjMyNyAwIDAgMTQuMzI3IDAgMzJzMTQuMzI3IDMyIDMyIDMyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
      description="Track Dub link clicks, leads and sales."
      license="Apache-2.0"
@@ -20,6 +21,24 @@
     <network origin="https://api.dub.co" />
     <network origin="https://esm.sh" />
   </permissions>
+
+  <selection-actions>
+    <action id="shorten-url" title="Shorten with Dub" match="url" present="none">
+      <locale lang="zh-Hans" title="用 Dub 缩短链接" />
+      <locale lang="zh-Hant" title="用 Dub 縮短連結" />
+      <locale lang="ja" title="Dub でリンクを短縮" />
+      <locale lang="ko" title="Dub으로 링크 줄이기" />
+    </action>
+  </selection-actions>
+
+  <share-actions>
+    <action id="shorten-url" title="Shorten with Dub" types="url" max="1">
+      <locale lang="zh-Hans" title="用 Dub 缩短链接" />
+      <locale lang="zh-Hant" title="用 Dub 縮短連結" />
+      <locale lang="ja" title="Dub でリンクを短縮" />
+      <locale lang="ko" title="Dub으로 링크 줄이기" />
+    </action>
+  </share-actions>
 
   <inputs>
     <input name="apiKey"
@@ -42,6 +61,15 @@
       <locale lang="ja" label="ドメイン" help="任意。分析対象をこのドメインに限定し、このドメインでリンクを作成します。空欄の場合、新しいリンクには dub.sh を使用します。" />
       <locale lang="ko" label="도메인" help="선택 사항입니다. 분석 대상을 이 도메인으로 제한하고 이 도메인에서 링크를 만듭니다. 비워 두면 새 링크에 dub.sh를 사용합니다." />
     </input>
+    <input name="shortenShortcut"
+           type="shortcut"
+           label="Shorten Clipboard URL"
+           help="Optional global shortcut to shorten the URL currently in your clipboard and copy the result.">
+      <locale lang="zh-Hans" label="缩短剪贴板链接" help="可选全局快捷键：缩短剪贴板中的链接并复制结果。" />
+      <locale lang="zh-Hant" label="縮短剪貼簿連結" help="選填全域快速鍵：縮短剪貼簿中的連結並拷貝結果。" />
+      <locale lang="ja" label="クリップボードの URL を短縮" help="クリップボード内の URL を短縮してコピーする任意のグローバルショートカット。" />
+      <locale lang="ko" label="클립보드 URL 줄이기" help="클립보드에 있는 URL을 줄여 복사하는 선택적 전역 단축키입니다." />
+    </input>
   </inputs>
 
   <docs><![CDATA[Requires a Dub API token with analytics permissions (Dub Pro plan or higher). Create an API key in Dub settings (https://app.dub.co/settings/tokens) and paste it into the API Key field. Optionally specify a custom domain to filter analytics and create short links.]]>
@@ -51,7 +79,7 @@
     <locale lang="ko"><![CDATA[분석 권한이 있는 Dub API 토큰(Dub Pro 이상 요금제)이 필요합니다. Dub 설정(https://app.dub.co/settings/tokens)에서 API 키를 만들어 "API 키" 필드에 붙여넣으세요. 선택적으로 사용자 지정 도메인을 입력하면 분석 필터링과 단축 링크 생성에 사용됩니다.]]></locale>
   </docs>
 
-  <script apis="app localStorage shell clipboard"><![CDATA[
+  <script apis="app localStorage shell clipboard shortcut share notification"><![CDATA[
 import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
 import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
 import undom from "https://esm.sh/undom@0.4.0";
@@ -65,10 +93,12 @@ var STRINGS = {
 		"Clicks by hour": "按小时统计的点击",
 		"Connect to Dub": "连接 Dub",
 		Copied: "已复制",
+		Copy: "复制",
 		"Copy short link": "复制短链接",
 		"Couldn't load stats": "无法加载统计数据",
 		Countries: "国家/地区",
 		Direct: "直接访问",
+		"Drop a URL here to shorten": "将链接拖放到此处即可缩短",
 		"Dub rate limit reached. Try again later.": "已达到 Dub 速率限制，请稍后重试。",
 		"Dub request failed: HTTP {status}": "Dub 请求失败：HTTP {status}",
 		"Enter an HTTP or HTTPS URL.": "请输入 HTTP 或 HTTPS 链接。",
@@ -80,8 +110,12 @@ var STRINGS = {
 		Links: "链接",
 		"Loading Dub…": "正在加载 Dub…",
 		"Loading statistics…": "正在加载统计数据…",
+		"No valid URL found.": "未找到有效的链接。",
+		"Not configured": "尚未配置",
+		Open: "打开",
 		"Open Dub": "打开 Dub",
 		"Open Dub to configure your account.": "打开 Dub 看板以配置账户。",
+		"Open Settings": "打开设置",
 		"Open in Dub": "在 Dub 中打开",
 		"Paste a URL": "粘贴链接",
 		Range: "时间范围",
@@ -90,8 +124,11 @@ var STRINGS = {
 		Revenue: "收入",
 		"Sale rate": "销售转化率",
 		Sales: "销售",
+		Share: "分享",
+		"Share short link": "分享短链接",
 		"Shorten URL": "缩短链接",
 		"Shorten and copy": "缩短并复制",
+		"Shortening…": "正在缩短…",
 		"The API key was rejected.": "API 密钥被拒绝。",
 		"The request timed out.": "请求超时。",
 		"The request timed out. Try again.": "请求超时，请重试。",
@@ -113,10 +150,12 @@ var STRINGS = {
 		"Clicks by hour": "按小時統計的點擊",
 		"Connect to Dub": "連接 Dub",
 		Copied: "已拷貝",
+		Copy: "拷貝",
 		"Copy short link": "拷貝短網址",
 		"Couldn't load stats": "無法載入統計資料",
 		Countries: "國家/地區",
 		Direct: "直接造訪",
+		"Drop a URL here to shorten": "將網址拖放到此處即可縮短",
 		"Dub rate limit reached. Try again later.": "已達到 Dub 速率限制，請稍後再試。",
 		"Dub request failed: HTTP {status}": "Dub 請求失敗：HTTP {status}",
 		"Enter an HTTP or HTTPS URL.": "請輸入 HTTP 或 HTTPS 網址。",
@@ -128,8 +167,12 @@ var STRINGS = {
 		Links: "連結",
 		"Loading Dub…": "正在載入 Dub…",
 		"Loading statistics…": "正在載入統計資料…",
+		"No valid URL found.": "找不到有效的網址。",
+		"Not configured": "尚未設定",
+		Open: "開啟",
 		"Open Dub": "開啟 Dub",
 		"Open Dub to configure your account.": "開啟 Dub 看板以設定帳號。",
+		"Open Settings": "開啟設定",
 		"Open in Dub": "在 Dub 中開啟",
 		"Paste a URL": "貼上網址",
 		Range: "時間範圍",
@@ -138,8 +181,11 @@ var STRINGS = {
 		Revenue: "收入",
 		"Sale rate": "銷售轉換率",
 		Sales: "銷售",
+		Share: "分享",
+		"Share short link": "分享短網址",
 		"Shorten URL": "縮短網址",
 		"Shorten and copy": "縮短並拷貝",
+		"Shortening…": "正在縮短…",
 		"The API key was rejected.": "API 金鑰遭拒。",
 		"The request timed out.": "請求逾時。",
 		"The request timed out. Try again.": "請求逾時，請再試一次。",
@@ -161,10 +207,12 @@ var STRINGS = {
 		"Clicks by hour": "時間ごとのクリック",
 		"Connect to Dub": "Dub に接続",
 		Copied: "コピーしました",
+		Copy: "コピー",
 		"Copy short link": "短縮リンクをコピー",
 		"Couldn't load stats": "統計を読み込めません",
 		Countries: "国/地域",
 		Direct: "直接",
+		"Drop a URL here to shorten": "URL をここにドロップして短縮",
 		"Dub rate limit reached. Try again later.": "Dub のレート制限に達しました。しばらくしてから再試行してください。",
 		"Dub request failed: HTTP {status}": "Dub のリクエストに失敗しました：HTTP {status}",
 		"Enter an HTTP or HTTPS URL.": "HTTP または HTTPS の URL を入力してください。",
@@ -176,8 +224,12 @@ var STRINGS = {
 		Links: "リンク",
 		"Loading Dub…": "Dub を読み込み中…",
 		"Loading statistics…": "統計を読み込み中…",
+		"No valid URL found.": "有効な URL が見つかりません。",
+		"Not configured": "未設定",
+		Open: "開く",
 		"Open Dub": "Dub を開く",
 		"Open Dub to configure your account.": "Dub を開いてアカウントを設定してください。",
+		"Open Settings": "設定を開く",
 		"Open in Dub": "Dub で開く",
 		"Paste a URL": "URL を貼り付け",
 		Range: "期間",
@@ -186,8 +238,11 @@ var STRINGS = {
 		Revenue: "売上",
 		"Sale rate": "販売率",
 		Sales: "販売",
+		Share: "共有",
+		"Share short link": "短縮リンクを共有",
 		"Shorten URL": "URL を短縮",
 		"Shorten and copy": "短縮してコピー",
+		"Shortening…": "短縮中…",
 		"The API key was rejected.": "API キーが拒否されました。",
 		"The request timed out.": "リクエストがタイムアウトしました。",
 		"The request timed out. Try again.": "リクエストがタイムアウトしました。もう一度お試しください。",
@@ -209,10 +264,12 @@ var STRINGS = {
 		"Clicks by hour": "시간별 클릭",
 		"Connect to Dub": "Dub 연결",
 		Copied: "복사됨",
+		Copy: "복사",
 		"Copy short link": "짧은 링크 복사",
 		"Couldn't load stats": "통계를 불러올 수 없습니다",
 		Countries: "국가/지역",
 		Direct: "직접",
+		"Drop a URL here to shorten": "URL을 여기에 놓아 줄이기",
 		"Dub rate limit reached. Try again later.": "Dub 요청 한도에 도달했습니다. 나중에 다시 시도하세요.",
 		"Dub request failed: HTTP {status}": "Dub 요청 실패: HTTP {status}",
 		"Enter an HTTP or HTTPS URL.": "HTTP 또는 HTTPS URL을 입력하세요.",
@@ -224,8 +281,12 @@ var STRINGS = {
 		Links: "링크",
 		"Loading Dub…": "Dub를 불러오는 중…",
 		"Loading statistics…": "통계를 불러오는 중…",
+		"No valid URL found.": "유효한 URL을 찾을 수 없습니다.",
+		"Not configured": "설정되지 않음",
+		Open: "열기",
 		"Open Dub": "Dub 열기",
 		"Open Dub to configure your account.": "Dub를 열어 계정을 설정하세요.",
+		"Open Settings": "설정 열기",
 		"Open in Dub": "Dub에서 열기",
 		"Paste a URL": "URL 붙여넣기",
 		Range: "기간",
@@ -234,8 +295,11 @@ var STRINGS = {
 		Revenue: "매출",
 		"Sale rate": "판매 전환율",
 		Sales: "판매",
+		Share: "공유",
+		"Share short link": "짧은 링크 공유",
 		"Shorten URL": "URL 줄이기",
 		"Shorten and copy": "줄이고 복사",
+		"Shortening…": "줄이는 중…",
 		"The API key was rejected.": "API 키가 거부되었습니다.",
 		"The request timed out.": "요청 시간이 초과되었습니다.",
 		"The request timed out. Try again.": "요청 시간이 초과되었습니다. 다시 시도하세요.",
@@ -457,6 +521,72 @@ function loadConfig() {
 	return base;
 }
 var cfg = signal(loadConfig());
+var canNotchActivity = signal(false);
+var canNotchSetState = signal(false);
+var canNotchTransfer = signal(false);
+var canOpenSettings = signal(false);
+var canShare = signal(false);
+var canShortcut = signal(false);
+var notchResult = signal(null);
+var desiredShortcut = "";
+var registeredShortcut = "";
+var syncingShortcut = false;
+async function syncShortcut(next) {
+	desiredShortcut = next.trim();
+	if (!canShortcut.value || syncingShortcut || !$metrix.registerShortcut) return;
+	syncingShortcut = true;
+	try {
+		while (registeredShortcut !== desiredShortcut) {
+			if (registeredShortcut) {
+				await $metrix.unregisterShortcut?.(registeredShortcut);
+				registeredShortcut = "";
+			}
+			const target = desiredShortcut;
+			if (!target) break;
+			try {
+				await $metrix.registerShortcut(target);
+				registeredShortcut = target;
+			} catch {
+				if (target === desiredShortcut) break;
+			}
+		}
+	} catch {} finally {
+		syncingShortcut = false;
+	}
+}
+async function initCapabilities() {
+	if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") return;
+	const check = async (name) => {
+		try {
+			return Boolean(await $metrix.caniuse?.(name));
+		} catch {
+			return false;
+		}
+	};
+	const [notchAct, notchState, notchTransfer, settingsOpen, shareCap, shortcutCap] = await Promise.all([
+		check("render.notch.activity"),
+		check("notch.setState"),
+		check("render.notch.transfer"),
+		check("settings.open"),
+		check("navigator.share"),
+		check("shortcut")
+	]);
+	batch(() => {
+		canNotchActivity.value = notchAct;
+		canNotchSetState.value = notchState;
+		canNotchTransfer.value = notchTransfer;
+		canOpenSettings.value = settingsOpen;
+		canShare.value = shareCap;
+		canShortcut.value = shortcutCap;
+	});
+	syncShortcut(desiredShortcut);
+	$metrix.invalidate();
+}
+function openHostSettings() {
+	try {
+		$metrix.settings?.open?.({ section: "inputs" });
+	} catch {}
+}
 function patchCfg(patch) {
 	cfg.value = {
 		...cfg.value,
@@ -524,6 +654,20 @@ function validURL(text) {
 		return "";
 	}
 }
+function extractURL(raw) {
+	const text = raw.trim();
+	if (!text) return "";
+	const direct = validURL(text);
+	if (direct) return direct;
+	for (const line of text.split(/\r?\n/)) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith("#")) continue;
+		const candidate = validURL(trimmed);
+		if (candidate) return candidate;
+	}
+	const match = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/i);
+	return match ? validURL(match[0]) : "";
+}
 function isServiceLink(url) {
 	try {
 		const parsed = new URL(url);
@@ -553,7 +697,10 @@ function resetLink() {
 	});
 }
 function initEndpoints(env) {
-	const rawDomain = (env?.inputs ?? {}).domain;
+	const inputs = env?.inputs ?? {};
+	const rawShortcut = inputs.shortenShortcut;
+	syncShortcut(typeof rawShortcut === "string" ? rawShortcut : "");
+	const rawDomain = inputs.domain;
 	const domain = (typeof rawDomain === "string" ? rawDomain : "").trim();
 	const apiKey = optionalSecret("apiKey").trim();
 	const key = `${domain}\n${apiKey}`;
@@ -572,6 +719,7 @@ function initEndpoints(env) {
 		site.value = emptySite();
 		loadedAt.value = 0;
 		loading.value = 0;
+		notchResult.value = null;
 	});
 }
 function redact(msg, secret) {
@@ -797,6 +945,148 @@ async function createLink(url, signal) {
 	if (!short) throw new Error(tr("Invalid Dub link response."));
 	return short;
 }
+async function copyShortLink(short) {
+	try {
+		await navigator.clipboard.writeText(short);
+		if (notchResult.value && notchResult.value.short === short) {
+			notchResult.value = {
+				...notchResult.value,
+				copied: true
+			};
+			$metrix.invalidate();
+		}
+	} catch {}
+}
+function shareShortLink(short) {
+	if (!canShare.value || typeof navigator === "undefined" || typeof navigator.share !== "function") return;
+	try {
+		navigator.share({ url: short }).catch(() => {});
+	} catch {}
+}
+function notifyFallback(title, body) {
+	if (canNotchActivity.value || canNotchSetState.value) return;
+	if (typeof Notification !== "function") return;
+	try {
+		new Notification(title, {
+			body,
+			silent: true
+		});
+	} catch {}
+}
+async function shortenExternalURL(raw) {
+	const id = `short-${Date.now()}`;
+	if (!configured()) {
+		notchResult.value = {
+			id,
+			phase: "error",
+			short: "",
+			original: "",
+			copied: false,
+			error: tr("Not configured"),
+			expiresAt: Date.now() + 6e3
+		};
+		$metrix.invalidate();
+		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
+		notifyFallback("Dub", tr("Not configured"));
+		return;
+	}
+	const url = extractURL(raw);
+	if (!url) {
+		notchResult.value = {
+			id,
+			phase: "error",
+			short: "",
+			original: "",
+			copied: false,
+			error: tr("No valid URL found."),
+			expiresAt: Date.now() + 6e3
+		};
+		$metrix.invalidate();
+		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 4e3 })?.catch(() => {});
+		notifyFallback("Dub", tr("No valid URL found."));
+		return;
+	}
+	notchResult.value = {
+		id,
+		phase: "busy",
+		short: "",
+		original: url,
+		copied: false,
+		error: "",
+		expiresAt: Date.now() + 15e3
+	};
+	$metrix.invalidate();
+	const ctl = new AbortController();
+	const timer = setTimeout(() => ctl.abort(), 15e3);
+	try {
+		const short = isServiceLink(url) ? url : await createLink(url, ctl.signal);
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(short);
+			copied = true;
+		} catch {
+			copied = false;
+		}
+		draftRevision++;
+		batch(() => {
+			linkDraft.value = url;
+			linkState.value = {
+				phase: copied ? "copied" : "ready",
+				result: short,
+				error: copied ? "" : tr("Link created. Couldn't copy it. Click to copy again.")
+			};
+			notchResult.value = {
+				id,
+				phase: "done",
+				short,
+				original: url,
+				copied,
+				error: "",
+				expiresAt: Date.now() + 1e4
+			};
+		});
+		$metrix.invalidate();
+		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 6e3 })?.catch(() => {});
+		notifyFallback(`Dub · ${copied ? tr("Copied") : tr("Shorten URL")}`, short);
+	} catch (error) {
+		const message = ctl.signal.aborted ? tr("The request timed out. Try again.") : error instanceof Error ? error.message : String(error);
+		notchResult.value = {
+			id,
+			phase: "error",
+			short: "",
+			original: url,
+			copied: false,
+			error: message,
+			expiresAt: Date.now() + 8e3
+		};
+		$metrix.invalidate();
+		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
+		notifyFallback("Dub", message);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+async function handleShortcut() {
+	let text = "";
+	try {
+		text = await navigator.clipboard.readText();
+	} catch {
+		text = "";
+	}
+	await shortenExternalURL(text);
+}
+async function handleTransferDrop(event) {
+	if (event.failed) return;
+	const decoder = new TextDecoder();
+	for (const item of event.items ?? []) for (const type of ["text/uri-list", "text/plain"]) {
+		const rep = item.find((entry) => entry.type === type);
+		if (!rep) continue;
+		const text = decoder.decode(rep.data);
+		const url = type === "text/uri-list" ? text.split(/\r?\n/).map(validURL).find(Boolean) : extractURL(text);
+		if (url) return shortenExternalURL(url);
+	}
+	await shortenExternalURL("");
+}
 async function prefillLink() {
 	const epoch = ++clipboardEpoch;
 	const revision = draftRevision;
@@ -1000,7 +1290,8 @@ var ICON = {
 	source: "ri:links-line",
 	globe: "ri:global-line",
 	link: "ri:link",
-	check: "ri:check-line"
+	check: "ri:check-line",
+	share: "ri:share-forward-line"
 };
 // src/views.ts
 var K = {
@@ -1159,15 +1450,21 @@ function Problem(props) {
 		textColor: K.muted,
 		textAlign: "center",
 		lineHeight: 1.35
-	}), C("Row", { margin: [
-		6,
-		0,
-		0,
-		0
-	] }, C("Button", {
+	}), C("Row", {
+		gap: 8,
+		margin: [
+			6,
+			0,
+			0,
+			0
+		]
+	}, C("Button", {
 		key: "retry",
 		onClick: launchRefresh
-	}, tr("Try again"))));
+	}, tr("Try again")), canOpenSettings.value ? C("Button", {
+		key: "open-settings",
+		onClick: openHostSettings
+	}, tr("Open Settings")) : null));
 }
 var ratio = (a, b) => b ? a / b : 0;
 var money = (value) => `$${count(value)}`;
@@ -1396,7 +1693,13 @@ function LinkComposer() {
 				rotate: 360
 			}]
 		} } : {}
-	}))), st.error ? TX(st.error, {
+	})), hasResult && canShare.value ? C(IconButton, {
+		k: "share-short-link",
+		name: ICON.share,
+		label: tr("Share short link"),
+		tip: st.result,
+		onClick: () => shareShortLink(st.result)
+	}) : null), st.error ? TX(st.error, {
 		fontSize: 11,
 		textColor: K.down,
 		wrap: true
@@ -1508,7 +1811,16 @@ function ConnectPage() {
 		fontSize: 12,
 		textColor: K.muted,
 		lineHeight: 1.4
-	}));
+	}), canOpenSettings.value ? C("Row", { margin: [
+		10,
+		0,
+		0,
+		0
+	] }, C("Button", {
+		key: "connect-open-settings",
+		variant: "primary",
+		onClick: openHostSettings
+	}, TX(tr("Open Settings")))) : null);
 }
 function App() {
 	return configured() ? C(SitePage) : C(ConnectPage);
@@ -1701,6 +2013,131 @@ function widgetSummary(family, d) {
 		alignItems: "end"
 	}, widgetPrimary(first, label, 34)), widgetTrend(d.values, d.chart), metrics(rest.slice(0, family === "medium" ? 3 : 6), widgetMetric), family === "large" && d.ranks && d.ranks.length > 1 ? widgetNode("Column", { gap: 10 }, widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)) : null);
 }
+var notchText = (text, props) => widgetNode("Text", {
+	fontSize: 12,
+	singleLine: true,
+	...props
+}, String(text));
+var notchMark = (size) => widgetNode("Icon", {
+	svg: BRAND,
+	width: size,
+	height: size,
+	fontSize: size,
+	textColor: "text"
+});
+function activeNotchResult() {
+	const res = notchResult.value;
+	if (!res || res.expiresAt <= Date.now()) return null;
+	return res;
+}
+function notchExpanded(res) {
+	if (res) {
+		if (res.phase === "busy") return widgetNode("Row", {
+			gap: 8,
+			padding: [12, 14],
+			alignItems: "center",
+			fillWidth: true
+		}, notchMark(18), notchText(tr("Shortening…"), {
+			fontSize: 12,
+			textColor: K.muted,
+			grow: 1
+		}));
+		if (res.phase === "error") return widgetNode("Row", {
+			gap: 8,
+			padding: [12, 14],
+			alignItems: "center",
+			fillWidth: true
+		}, widgetNode("Icon", {
+			name: ICON.alert,
+			width: 16,
+			height: 16,
+			fontSize: 16,
+			textColor: K.down
+		}), notchText(res.error, {
+			fontSize: 12,
+			textColor: K.down,
+			grow: 1,
+			minWidth: 0
+		}));
+		return widgetNode("Column", {
+			gap: 8,
+			padding: [10, 14],
+			fillWidth: true
+		}, widgetNode("Row", {
+			gap: 8,
+			alignItems: "center",
+			fillWidth: true
+		}, notchText(res.short.replace(/^https?:\/\//, ""), {
+			fontSize: 13,
+			fontWeight: 600,
+			grow: 1,
+			minWidth: 0
+		}), res.copied ? notchText(tr("Copied"), {
+			fontSize: 11,
+			fontWeight: 500,
+			textColor: K.up
+		}) : null), widgetNode("Row", {
+			gap: 8,
+			alignItems: "center",
+			fillWidth: true
+		}, widgetNode("Button", {
+			key: "notch-copy",
+			onClick: () => void copyShortLink(res.short)
+		}, tr("Copy")), canShare.value ? widgetNode("Button", {
+			key: "notch-share",
+			onClick: () => shareShortLink(res.short)
+		}, tr("Share")) : null, widgetNode("Button", {
+			key: "notch-open",
+			onClick: () => $metrix.openURL(res.short)
+		}, tr("Open"))));
+	}
+	const day = site.value.day;
+	return widgetNode("Column", {
+		gap: 6,
+		padding: [12, 14],
+		fillWidth: true
+	}, widgetNode("Row", {
+		gap: 8,
+		alignItems: "center",
+		fillWidth: true
+	}, notchMark(16), notchText(sessionDomain() || "Dub", {
+		fontSize: 13,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), configured() && day !== null ? notchText(fill(tr(day === 1 ? "{n} click in 24 hours" : "{n} clicks in 24 hours"), { n: count(day) }), {
+		fontSize: 11,
+		textColor: K.muted
+	}) : null), notchText(tr("Drop a URL here to shorten"), {
+		fontSize: 11,
+		textColor: K.muted
+	}));
+}
+function notchTree() {
+	const res = activeNotchResult();
+	const day = site.value.day;
+	const trailingText = res ? res.phase === "busy" ? "…" : res.phase === "error" ? "!" : res.copied ? tr("Copied") : tr("Copy") : configured() && day !== null ? count(day) : null;
+	return {
+		compact: {
+			leading: notchMark(16),
+			trailing: trailingText === null ? null : notchText(trailingText, {
+				fontWeight: 600,
+				fontFeatures: "tnum",
+				textColor: res?.phase === "error" ? K.down : res?.phase === "done" ? K.up : "text"
+			})
+		},
+		minimal: notchMark(15),
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(res) : void 0,
+		...res && canNotchActivity.value ? { activity: {
+			id: res.id,
+			expiresAt: res.expiresAt
+		} } : {},
+		...canNotchTransfer.value ? {
+			transferFormats: ["text/uri-list", "text/plain"],
+			onTransferDrop: handleTransferDrop
+		} : {}
+	};
+}
 function trayTree() {
 	const day = site.value.day;
 	const on = configured() && day !== null;
@@ -1731,6 +2168,7 @@ function render(env) {
 	return {
 		tray: trayTree(),
 		panel: panelTree(),
+		notch: notchTree(),
 		widget: {
 			small: widgetSummary("small", data),
 			medium: widgetSummary("medium", data),
@@ -1739,16 +2177,33 @@ function render(env) {
 	};
 }
 async function event(name, payload) {
-	if (name !== "lifecycle") return;
-	if (payload?.type === "start") {
-		await initLocale();
+	if (payload?.inputs) initEndpoints({ inputs: payload.inputs });
+	if (name === "lifecycle") {
+		if (payload?.type === "start") {
+			await Promise.all([initLocale(), initCapabilities()]);
+			return;
+		}
+		if (payload?.type === "collapse") bumpClipboardEpoch();
+		if (payload?.type === "expand") {
+			prefillLink();
+			if (configured() && stale() && loading.value === 0) launchRefresh();
+		}
 		return;
 	}
-	if (payload?.type === "collapse") bumpClipboardEpoch();
-	if (payload?.type === "expand") {
-		prefillLink();
-		if (configured() && stale() && loading.value === 0) launchRefresh();
+	if (name === "selection-action" && payload?.id === "shorten-url") {
+		const task = shortenExternalURL(payload.text ?? "");
+		payload.waitUntil?.(task);
+		await task;
+		return;
 	}
+	if (name === "share-action" && payload?.id === "shorten-url") {
+		const first = payload.items?.[0];
+		const task = shortenExternalURL(first?.url || first?.text || "");
+		payload.waitUntil?.(task);
+		await task;
+		return;
+	}
+	if (name === "shortcut") await handleShortcut();
 }
 var src_default = {
 	scheduled,
