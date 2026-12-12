@@ -1,5 +1,17 @@
 # Dub Dashboard Design
 
+## Command layout
+
+Follow the Raycast Command layout in a 400 × 436 DIP glass flyout. Focus the URL field above the range selector. Four 40 DIP rows fit before the fold. Keep counts right aligned and shorten long labels in the middle. Arrow keys wrap through the ranked links without changing the draft. Enter copies the keyboard selection or submits the draft. With an empty field, Enter copies the first link. Clicking a row copies it directly.
+
+Keep the three primary metrics and 48 DIP trend in the same space as the draggable result, share action and copy feedback. Keep the input and footer still during loading, copying and retry. The footer opens the dashboard, refreshes the data and switches to detailed analytics. Editing the URL returns to the command list.
+
+Use the black and white in the [Dub Brand Kit](https://dub.co/brand) for the action and selected link. Use charcoal and light gray for the click bars. Reserve red and green for errors, changes and copy status.
+
+Use a 30 DIP range track with four 42 × 26 DIP radio segments. The selected fill, focus rings, caret and text selection use the dashboard accent. Keep retry and settings accessible by name and tooltip. Dim unavailable actions without moving adjacent controls.
+
+Square widgets stack the main metric, comparison and trend. Wide widgets place the trend beside the metric. The large widget adds comparisons and up to three ranked links. Windows uses the wide layout for small and the square layout for medium.
+
 Dub monitors link clicks, leads, sales, and revenue through the [Dub](https://dub.co/) analytics API and lets you shorten and copy URLs straight from the panel.
 
 ## Capabilities

@@ -1,3 +1,4 @@
+import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
@@ -126,7 +127,7 @@ test("renders connect state and follows app.locale", async () => {
 });
 
 test("loads analytics, renders Iconify panel icons, and builds darwin & windows widgets", async () => {
-  setupHost({ apiKey: "dub-secret-key" });
+  const host = setupHost({ apiKey: "dub-secret-key" });
   const seenQueries: URLSearchParams[] = [];
   const nowHour = new Date().toISOString();
 
@@ -152,7 +153,11 @@ test("loads analytics, renders Iconify panel icons, and builds darwin & windows 
         return new Response(
           JSON.stringify([
             { shortLink: "https://go.example/docs", url: "https://docs.example.com", clicks: 900 },
-            { shortLink: "https://go.example/blog", url: "https://blog.example.com", clicks: 420 },
+            {
+              shortLink: "https://other.example/blog",
+              url: "https://blog.example.com",
+              clicks: 420,
+            },
           ]),
           { status: 200 },
         );
@@ -187,25 +192,24 @@ test("loads analytics, renders Iconify panel icons, and builds darwin & windows 
   assert.equal(view.tray.tooltip, "6,218 clicks in 24 hours");
   const panelText = collectText(view.panel);
   assert.match(panelText, /go\.example/);
-  assert.match(panelText, /\$4,250/);
-  assert.match(panelText, /2\.5%/);
-  assert.match(panelText, /20%/);
   assert.match(panelText, /go\.example\/docs/);
-  assert.match(panelText, /Direct/);
-  assert.match(panelText, /github\.com/);
-  assert.match(panelText, /United States/);
+  assert.doesNotMatch(panelText, /United States/);
+  const analytics = findNode(view.panel, (n) => n.props.label === "View analytics")!;
+  (analytics.props.onClick as () => void)();
+  const detail = render(env).panel;
+  const analyticsText = collectText(detail);
+  assert.match(analyticsText, /\$4,250/);
+  assert.match(analyticsText, /2\.5%/);
+  assert.match(analyticsText, /20%/);
+  assert.match(analyticsText, /Direct/);
+  assert.match(analyticsText, /github\.com/);
+  assert.match(analyticsText, /United States/);
 
   const linkNode = findNode(view.panel, (n) => n.props.tooltip === "https://docs.example.com");
   assert.ok(linkNode, "expected top link tooltip to retain destination URL");
 
-  for (const iconName of [
-    "ri:refresh-line",
-    "ri:arrow-right-up-line",
-    "ri:link",
-    "ri:links-line",
-    "ri:global-line",
-  ]) {
-    const icon = findNode(view.panel, (n) => n.type === "Icon" && n.props.name === iconName);
+  for (const iconName of ["ri:refresh-line", "ri:link", "ri:links-line", "ri:global-line"]) {
+    const icon = findNode(detail, (n) => n.type === "Icon" && n.props.name === iconName);
     assert.ok(icon, `expected Iconify icon ${iconName} in panel`);
   }
 
@@ -216,13 +220,39 @@ test("loads analytics, renders Iconify panel icons, and builds darwin & windows 
   assert.ok(widgetIcon, "expected inline brand SVG in widget heading");
 
   // Windows small widget uses a side-by-side Row layout.
-  setupHost({ apiKey: "dub-secret-key", platform: "windows" });
+  Object.assign($metrix, { platform: "windows" });
   const winView = render(env);
   const winPrimaryRow = findNode(
     winView.widget.small,
     (n) => n.type === "Row" && n.props.gap === 12,
   );
   assert.ok(winPrimaryRow, "expected Windows small widget horizontal layout");
+  (findNode(detail, (n) => n.props.label === "Back")!.props.onClick as () => void)();
+  const field = () => findNode(render(env).panel, (n) => n.key === "shorten-url")!.props;
+  const navigate = async (key: "Down" | "Up") => {
+    (field().shortcuts as Record<string, () => void>)[key]();
+    await Promise.resolve();
+  };
+  const selected = () =>
+    findNode(render(env).panel, (n) => n.props.current === "item")!.props.label;
+  assert.equal(selected(), "go.example/docs");
+  await navigate("Down");
+  assert.equal(selected(), "other.example/blog");
+  await navigate("Down");
+  assert.equal(selected(), "go.example/docs");
+  await navigate("Up");
+  assert.equal(host.getClipboardWrites(), 0);
+  const requests = vi.mocked(fetch).mock.calls.length;
+  (field().onSubmit as () => void)();
+  await vi.waitFor(() => assert.equal(host.getClipboard(), "https://other.example/blog"));
+  assert.equal(vi.mocked(fetch).mock.calls.length, requests);
+  await vi.waitFor(() => assert.match(collectText(render(env).panel), /Copied/));
+  const result = render(env).panel;
+  assert.match(collectText(result), /Copied[\s\S]*↑ ↓[\s\S]*↵/);
+  assert.equal(view.panel.props.preferredHeight, result.props.preferredHeight);
+  (findNode(result, (n) => n.props.label === "go.example/docs")!.props.onClick as () => void)();
+  await vi.waitFor(() => assert.equal(host.getClipboard(), "https://go.example/docs"));
+  assert.equal(vi.mocked(fetch).mock.calls.length, requests);
 });
 
 test("redacts API key from server error messages and formats 401/429 errors", async () => {
@@ -293,14 +323,14 @@ test("shortens URLs with default dub.sh, skips existing dub.sh links, and retrie
   await event("lifecycle", { type: "expand" });
   await Promise.resolve();
   let view = render(env);
-  let input = findNode(view.panel, (n) => n.type === "TextInput");
+  let input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.equal(input?.props.value, "https://clipboard.example/article");
 
   host.setClipboard("javascript:alert(1)");
   await event("lifecycle", { type: "expand" });
   await Promise.resolve();
   view = render(env);
-  input = findNode(view.panel, (n) => n.type === "TextInput");
+  input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.equal(input?.props.value, "https://clipboard.example/article");
 
   // Shorten with clipboard write failure, then retry copy without a second POST.
@@ -330,12 +360,12 @@ test("shortens URLs with default dub.sh, skips existing dub.sh links, and retrie
 
   // Existing dub.sh link copies directly without POST.
   view = render(env);
-  input = findNode(view.panel, (n) => n.type === "TextInput");
+  input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("https://dub.sh/existing?q=1");
   await Promise.resolve();
   view = render(env);
-  btn = findNode(view.panel, (n) => n.props.label === "Shorten URL");
+  btn = findNode(view.panel, (n) => n.props.label === "Copy short link");
   assert.ok(btn && typeof btn.props.onClick === "function");
   (btn.props.onClick as () => void)();
   await vi.waitFor(() => {
@@ -345,7 +375,7 @@ test("shortens URLs with default dub.sh, skips existing dub.sh links, and retrie
 
   // Matching uses full host, not suffixes.
   view = render(env);
-  input = findNode(view.panel, (n) => n.type === "TextInput");
+  input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("https://dub.sh.evil.example/existing");
   await Promise.resolve();
@@ -399,7 +429,7 @@ test("uses custom domain for link creation, copies existing custom-domain links,
   // Manual entry works even if clipboard read fails.
   host.setClipboardReadFail(true);
   await event("lifecycle", { type: "expand" });
-  let input = findNode(view.panel, (n) => n.type === "TextInput");
+  let input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("https://manual.example/page");
   await Promise.resolve();
@@ -433,12 +463,12 @@ test("uses custom domain for link creation, copies existing custom-domain links,
 
   // Existing link on configured custom domain copies directly without POST.
   view = render(env);
-  input = findNode(view.panel, (n) => n.type === "TextInput");
+  input = findNode(view.panel, (n) => n.key === "shorten-url");
   assert.ok(input && typeof input.props.onChange === "function");
   (input.props.onChange as (v: string) => void)("https://go.example/existing?q=1");
   await Promise.resolve();
   view = render(env);
-  btn = findNode(view.panel, (n) => n.props.label === "Shorten URL");
+  btn = findNode(view.panel, (n) => n.props.label === "Copy short link");
   assert.ok(btn && typeof btn.props.onClick === "function");
   (btn.props.onClick as () => void)();
   await vi.waitFor(() => {
@@ -477,9 +507,9 @@ test("switches ranges, fetches 24h tray count for 7D, persists dub.cfg, and cach
   const countAfter24h = queries.length;
 
   // Switch to 7D via Segmented control.
-  const rangeControl = findNode(render(env).panel, (n) => n.type === "Segmented");
+  const rangeControl = findNode(render(env).panel, (n) => n.key === "range");
   assert.ok(rangeControl && typeof rangeControl.props.onChange === "function");
-  (rangeControl.props.onChange as (v: string) => void)("7D");
+  (rangeControl.props.onChange as (v: number) => void)(1);
   await vi.waitFor(() => {
     assert.equal(render(env).tray.title, "42");
   });
@@ -534,4 +564,46 @@ test("retries a conflicted global shortcut and unregisters only a successful bin
   assert.equal(unregisterShortcut.mock.calls.length, 0);
   render({ inputs: { shortenShortcut: "" } });
   assert.deepEqual(unregisterShortcut.mock.calls, [["Alt+Shift+K"]]);
+});
+
+test("keeps extreme counts and changes readable in compact views", () => {
+  assert.equal(count(0), "0");
+  assert.equal(count(1_200_000_000_000), "1.2T");
+  assert.equal(percent(100_000), "10M%");
+  assert.equal(percent(0.00001), "<0.1%");
+  assert.equal(count(Infinity), "—");
+  assert.equal(percent(NaN), "—");
+});
+
+test("opens settings from setup and recovers from an analytics failure with retry", async () => {
+  const open = vi.fn();
+  Object.assign($metrix, {
+    caniuse: async (name: string) => name === "settings.open",
+    settings: { open },
+  });
+  await event("lifecycle", { type: "start" });
+  const env = { inputs: {} };
+  const control = (key: string) => findNode(render(env).panel, (node) => node.key === key);
+  (control("connect-open-settings")!.props.onClick as () => void)();
+  assert.deepEqual(open.mock.calls, [[{ section: "inputs" }]]);
+
+  Object.assign($metrix, { secret: () => "fixture-key" });
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 401 }));
+  await scheduled(env);
+  assert.equal(control("shorten-button")!.props.disabled, true);
+  (control("open-settings")!.props.onClick as () => void)();
+  assert.equal(open.mock.calls.length, 2);
+  vi.stubGlobal("fetch", async (input: string | URL) => {
+    const url = new URL(String(input));
+    return Response.json(
+      url.searchParams.get("groupBy") === "count"
+        ? { clicks: 12, leads: 1, sales: 0, saleAmount: 0 }
+        : [],
+    );
+  });
+  (control("retry")!.props.onClick as () => void)();
+  await Promise.resolve();
+  assert.equal(control("retry")!.props.disabled, true);
+  await vi.waitFor(() => assert.equal(control("retry"), null));
+  assert.equal(render(env).tray.title, "12");
 });

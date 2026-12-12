@@ -4,6 +4,11 @@ export type Locale = "en" | "zh-Hans" | "zh-Hant" | "ja" | "ko";
 
 const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hans": {
+    Select: "选择",
+    "View analytics": "详细统计",
+    "No links yet": "暂无链接",
+    Back: "返回",
+    Dismiss: "关闭",
     "Add a Dub API key in this dashboard's inputs. Analytics need a Pro plan or higher.":
       "请在此看板的输入项中填写 Dub API 密钥。分析功能需要 Pro 或更高套餐。",
     "All links": "所有链接",
@@ -63,6 +68,11 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} clicks in 24 hours": "24 小时内 {n} 次点击",
   },
   "zh-Hant": {
+    Select: "選擇",
+    "View analytics": "詳細統計",
+    "No links yet": "暫無連結",
+    Back: "返回",
+    Dismiss: "關閉",
     "Add a Dub API key in this dashboard's inputs. Analytics need a Pro plan or higher.":
       "請在此看板的輸入項中填寫 Dub API 金鑰。分析功能需要 Pro 或更高方案。",
     "All links": "所有連結",
@@ -122,6 +132,11 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} clicks in 24 hours": "24 小時內 {n} 次點擊",
   },
   ja: {
+    Select: "選択",
+    "View analytics": "統計の詳細",
+    "No links yet": "リンクはありません",
+    Back: "戻る",
+    Dismiss: "閉じる",
     "Add a Dub API key in this dashboard's inputs. Analytics need a Pro plan or higher.":
       "このダッシュボードの入力項目に Dub API キーを追加してください。分析には Pro 以上のプランが必要です。",
     "All links": "すべてのリンク",
@@ -183,6 +198,11 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} clicks in 24 hours": "24 時間で {n} 回のクリック",
   },
   ko: {
+    Select: "선택",
+    "View analytics": "상세 통계",
+    "No links yet": "링크 없음",
+    Back: "뒤로",
+    Dismiss: "닫기",
     "Add a Dub API key in this dashboard's inputs. Analytics need a Pro plan or higher.":
       "이 대시보드의 입력 항목에 Dub API 키를 추가하세요. 분석에는 Pro 이상 요금제가 필요합니다.",
     "All links": "모든 링크",

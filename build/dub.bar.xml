@@ -10,6 +10,7 @@
      id="dub"
      title="Dub"
      refresh="10m"
+     open-mode="flyout" window-style="standard"
      material="glass">
 
   <locale lang="zh-Hans" description="跟踪 Dub 链接的点击、潜在客户和销售数据。" />
@@ -79,7 +80,7 @@
     <locale lang="ko"><![CDATA[분석 권한이 있는 Dub API 토큰(Dub Pro 이상 요금제)이 필요합니다. Dub 설정(https://app.dub.co/settings/tokens)에서 API 키를 만들어 "API 키" 필드에 붙여넣으세요. 선택적으로 사용자 지정 도메인을 입력하면 분석 필터링과 단축 링크 생성에 사용됩니다.]]></locale>
   </docs>
 
-  <script apis="app localStorage shell clipboard shortcut share notification"><![CDATA[
+  <script apis="app match-media localStorage shell clipboard shortcut share notification"><![CDATA[
 __WORKER__
 ]]></script>
 </bar>

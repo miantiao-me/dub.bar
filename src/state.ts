@@ -11,6 +11,7 @@ export interface CounterStats {
 }
 
 export interface RankRow {
+  url?: string;
   x: string;
   y: number;
   tip?: string;
@@ -259,10 +260,33 @@ function isServiceLink(url: string): boolean {
   }
 }
 
+export const selectedLink = signal("");
+export const showDetails = signal(false);
+
+export function resetPanel() {
+  selectedLink.value = "";
+  showDetails.value = false;
+}
+
+export function draftIsShort(): boolean {
+  const url = validURL(linkDraft.value);
+  return Boolean(url && isServiceLink(url));
+}
+
+export function chooseLink(url: string) {
+  if (linkState.value.phase === "busy" || !site.value.links?.some((row) => row.url === url)) return;
+  // A ranked link can belong to a different short domain. Never POST it again.
+  editLink(url);
+  selectedLink.value = url;
+  linkState.value = { phase: "ready", result: url, error: "" };
+  void shortenLink();
+}
+
 export function editLink(value: string): void {
   if (linkState.value.phase === "busy") return;
   draftRevision++;
   batch(() => {
+    resetPanel();
     linkDraft.value = value;
     linkState.value = IDLE_LINK;
   });
@@ -276,6 +300,7 @@ function resetLink(): void {
   }
   draftRevision++;
   batch(() => {
+    resetPanel();
     linkDraft.value = "";
     linkState.value = IDLE_LINK;
   });
@@ -481,7 +506,8 @@ export async function refresh(): Promise<void> {
     res[3].status === "fulfilled"
       ? res[3].value.map((row) => {
           const tip = textValue(row.raw.url);
-          return tip ? { x: linkLabel(row), y: row.y, tip } : { x: linkLabel(row), y: row.y };
+          const x = linkLabel(row);
+          return { x, y: row.y, tip, url: validURL(row.x) || validURL(`https://${x}`) };
         })
       : (prevSite.links ?? []);
   next.referrers =
@@ -504,6 +530,7 @@ export async function refresh(): Promise<void> {
 
 export function setRange(index: number): void {
   if (index < 0 || index >= SPANS.length || index === cfg.value.range) return;
+  selectedLink.value = "";
   rangeCache.set(cfg.value.range, {
     site: site.value,
     buckets: buckets.value,
@@ -645,6 +672,7 @@ export async function shortenExternalURL(raw: string): Promise<void> {
     }
     draftRevision++;
     batch(() => {
+      resetPanel();
       linkDraft.value = url;
       linkState.value = {
         phase: copied ? "copied" : "ready",

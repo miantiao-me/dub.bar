@@ -10,6 +10,8 @@ Track link clicks, leads, sales, and revenue from [Dub](https://dub.co/), and sh
 
 ## What You Can Do
 
+Drag the completed link into another app or use the copy icon to put it on the clipboard.
+
 - **Keep 24-hour clicks in your menu bar**: See your last 24 hours of link clicks at a glance, with quick menu actions to open the panel or refresh.
 - **Shorten and copy URLs without leaving your work**: Copy a long URL, open the panel, and it prefills automatically — click once or press Enter to shorten on your custom domain (or `dub.sh` by default) and copy it back. URLs already on your active short domain are copied directly without creating duplicates.
 - **Track clicks, conversions, and top links**: Switch across `24H`, `7D`, `30D`, and `90D` (`Cmd/Ctrl+1`–`4`), compare clicks, leads, sales, revenue, lead rate, and sale rate against the previous period, and browse top links, referrers, and countries.
