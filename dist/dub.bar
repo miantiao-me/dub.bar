@@ -1,8 +1,8 @@
-<bar protocol-version="0" min-app-version="0.4.1"
+<bar protocol-version="0" min-app-version="0.4.7"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.4.0"
+     version="1.4.1"
      icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTMyIDY0YzE3LjY3MyAwIDMyLTE0LjMyNyAzMi0zMiAwLTExLjg0NC02LjQzNS0yMi4xODYtMTYtMjcuNzE5VjQ4aC04di0yLjE0QTE1LjkgMTUuOSAwIDAgMSAzMiA0OGMtOC44MzcgMC0xNi03LjE2My0xNi0xNnM3LjE2My0xNiAxNi0xNmMyLjkxNCAwIDUuNjQ3Ljc4IDggMi4xNFYxLjAwOEEzMiAzMiAwIDAgMCAzMiAwQzE0LjMyNyAwIDAgMTQuMzI3IDAgMzJzMTQuMzI3IDMyIDMyIDMyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L3N2Zz4="
      description="Track Dub link clicks, leads and sales."
      license="Apache-2.0"
@@ -81,9 +81,9 @@
   </docs>
 
   <script apis="app match-media localStorage shell clipboard shortcut share notification"><![CDATA[
-import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
-import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
-import undom from "https://esm.sh/undom@0.4.0";
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4&target=es2022";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1?target=es2022";
+import undom from "https://esm.sh/undom@0.4.0?bundle&target=es2022";
 // src/i18n.ts
 var STRINGS = {
 	"zh-Hans": {
@@ -104,6 +104,7 @@ var STRINGS = {
 		"Couldn't load stats": "无法加载统计数据",
 		Countries: "国家/地区",
 		Direct: "直接访问",
+		"Domain or endpoint not found. Check your Dub domain setting.": "未找到对应域名或接口，请检查 Dub 域名设置。",
 		"Drop a URL here to shorten": "将链接拖放到此处即可缩短",
 		"Dub rate limit reached. Try again later.": "已达到 Dub 速率限制，请稍后重试。",
 		"Dub request failed: HTTP {status}": "Dub 请求失败：HTTP {status}",
@@ -113,7 +114,6 @@ var STRINGS = {
 		"Lead rate": "潜客转化率",
 		Leads: "潜在客户",
 		"Link created. Couldn't copy it. Click to copy again.": "链接已创建，但无法复制。点击再次复制。",
-		Links: "链接",
 		"Loading Dub…": "正在加载 Dub…",
 		"Loading statistics…": "正在加载统计数据…",
 		"No valid URL found.": "未找到有效的链接。",
@@ -121,6 +121,7 @@ var STRINGS = {
 		Open: "打开",
 		"Open Dub": "打开 Dub",
 		"Open Dub to configure your account.": "打开 Dub 看板以配置账户。",
+		"Open Dub to shorten links.": "打开 Dub 看板即可缩短链接。",
 		"Open Settings": "打开设置",
 		"Open in Dub": "在 Dub 中打开",
 		"Paste a URL": "粘贴链接",
@@ -136,6 +137,7 @@ var STRINGS = {
 		"Shorten and copy": "缩短并复制",
 		"Shortening…": "正在缩短…",
 		"The API key was rejected.": "API 密钥被拒绝。",
+		"This API key lacks permission for this action.": "此 API 密钥缺少执行该操作的权限。",
 		"The request timed out.": "请求超时。",
 		"The request timed out. Try again.": "请求超时，请重试。",
 		"Top links": "热门链接",
@@ -166,6 +168,7 @@ var STRINGS = {
 		"Couldn't load stats": "無法載入統計資料",
 		Countries: "國家/地區",
 		Direct: "直接造訪",
+		"Domain or endpoint not found. Check your Dub domain setting.": "找不到對應網域或端點，請檢查 Dub 網域設定。",
 		"Drop a URL here to shorten": "將網址拖放到此處即可縮短",
 		"Dub rate limit reached. Try again later.": "已達到 Dub 速率限制，請稍後再試。",
 		"Dub request failed: HTTP {status}": "Dub 請求失敗：HTTP {status}",
@@ -175,7 +178,6 @@ var STRINGS = {
 		"Lead rate": "潛客轉換率",
 		Leads: "潛在客戶",
 		"Link created. Couldn't copy it. Click to copy again.": "連結已建立，但無法拷貝。按一下再次拷貝。",
-		Links: "連結",
 		"Loading Dub…": "正在載入 Dub…",
 		"Loading statistics…": "正在載入統計資料…",
 		"No valid URL found.": "找不到有效的網址。",
@@ -183,6 +185,7 @@ var STRINGS = {
 		Open: "開啟",
 		"Open Dub": "開啟 Dub",
 		"Open Dub to configure your account.": "開啟 Dub 看板以設定帳號。",
+		"Open Dub to shorten links.": "開啟 Dub 看板即可縮短連結。",
 		"Open Settings": "開啟設定",
 		"Open in Dub": "在 Dub 中開啟",
 		"Paste a URL": "貼上網址",
@@ -198,6 +201,7 @@ var STRINGS = {
 		"Shorten and copy": "縮短並拷貝",
 		"Shortening…": "正在縮短…",
 		"The API key was rejected.": "API 金鑰遭拒。",
+		"This API key lacks permission for this action.": "此 API 金鑰缺少執行該操作的權限。",
 		"The request timed out.": "請求逾時。",
 		"The request timed out. Try again.": "請求逾時，請再試一次。",
 		"Top links": "熱門連結",
@@ -228,6 +232,7 @@ var STRINGS = {
 		"Couldn't load stats": "統計を読み込めません",
 		Countries: "国/地域",
 		Direct: "直接",
+		"Domain or endpoint not found. Check your Dub domain setting.": "ドメインまたはエンドポイントが見つかりません。Dub のドメイン設定を確認してください。",
 		"Drop a URL here to shorten": "URL をここにドロップして短縮",
 		"Dub rate limit reached. Try again later.": "Dub のレート制限に達しました。しばらくしてから再試行してください。",
 		"Dub request failed: HTTP {status}": "Dub のリクエストに失敗しました：HTTP {status}",
@@ -237,7 +242,6 @@ var STRINGS = {
 		"Lead rate": "リード率",
 		Leads: "リード",
 		"Link created. Couldn't copy it. Click to copy again.": "リンクを作成しましたが、コピーできませんでした。クリックしてもう一度コピーしてください。",
-		Links: "リンク",
 		"Loading Dub…": "Dub を読み込み中…",
 		"Loading statistics…": "統計を読み込み中…",
 		"No valid URL found.": "有効な URL が見つかりません。",
@@ -245,6 +249,7 @@ var STRINGS = {
 		Open: "開く",
 		"Open Dub": "Dub を開く",
 		"Open Dub to configure your account.": "Dub を開いてアカウントを設定してください。",
+		"Open Dub to shorten links.": "Dub を開いてリンクを短縮してください。",
 		"Open Settings": "設定を開く",
 		"Open in Dub": "Dub で開く",
 		"Paste a URL": "URL を貼り付け",
@@ -260,6 +265,7 @@ var STRINGS = {
 		"Shorten and copy": "短縮してコピー",
 		"Shortening…": "短縮中…",
 		"The API key was rejected.": "API キーが拒否されました。",
+		"This API key lacks permission for this action.": "この API キーにはこの操作の権限がありません。",
 		"The request timed out.": "リクエストがタイムアウトしました。",
 		"The request timed out. Try again.": "リクエストがタイムアウトしました。もう一度お試しください。",
 		"Top links": "上位のリンク",
@@ -290,6 +296,7 @@ var STRINGS = {
 		"Couldn't load stats": "통계를 불러올 수 없습니다",
 		Countries: "국가/지역",
 		Direct: "직접",
+		"Domain or endpoint not found. Check your Dub domain setting.": "도메인 또는 엔드포인트를 찾을 수 없습니다. Dub 도메인 설정을 확인하세요.",
 		"Drop a URL here to shorten": "URL을 여기에 놓아 줄이기",
 		"Dub rate limit reached. Try again later.": "Dub 요청 한도에 도달했습니다. 나중에 다시 시도하세요.",
 		"Dub request failed: HTTP {status}": "Dub 요청 실패: HTTP {status}",
@@ -299,7 +306,6 @@ var STRINGS = {
 		"Lead rate": "리드 전환율",
 		Leads: "리드",
 		"Link created. Couldn't copy it. Click to copy again.": "링크를 만들었지만 복사하지 못했습니다. 클릭해 다시 복사하세요.",
-		Links: "링크",
 		"Loading Dub…": "Dub를 불러오는 중…",
 		"Loading statistics…": "통계를 불러오는 중…",
 		"No valid URL found.": "유효한 URL을 찾을 수 없습니다.",
@@ -307,6 +313,7 @@ var STRINGS = {
 		Open: "열기",
 		"Open Dub": "Dub 열기",
 		"Open Dub to configure your account.": "Dub를 열어 계정을 설정하세요.",
+		"Open Dub to shorten links.": "Dub를 열어 링크를 줄이세요.",
 		"Open Settings": "설정 열기",
 		"Open in Dub": "Dub에서 열기",
 		"Paste a URL": "URL 붙여넣기",
@@ -322,6 +329,7 @@ var STRINGS = {
 		"Shorten and copy": "줄이고 복사",
 		"Shortening…": "줄이는 중…",
 		"The API key was rejected.": "API 키가 거부되었습니다.",
+		"This API key lacks permission for this action.": "이 API 키에는 이 작업에 대한 권한이 없습니다.",
 		"The request timed out.": "요청 시간이 초과되었습니다.",
 		"The request timed out. Try again.": "요청 시간이 초과되었습니다. 다시 시도하세요.",
 		"Top links": "인기 링크",
@@ -336,7 +344,7 @@ var STRINGS = {
 	}
 };
 function matchLocale(tag) {
-	const lower = tag.trim().toLowerCase().replaceAll("_", "-");
+	const lower = tag.trim().toLowerCase().split(".")[0].replaceAll("_", "-");
 	if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
 	if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
 	if (/^ja(?:-|$)/.test(lower)) return "ja";
@@ -355,13 +363,17 @@ function detectLanguage() {
 }
 var currentLocale = signal(detectLanguage());
 async function initLocale() {
-	if (typeof $metrix === "undefined" || !await $metrix.caniuse?.("app.locale")) return;
-	const raw = await $metrix.system?.("app.locale");
-	if (!raw) return;
-	const next = matchLocale(raw) ?? "en";
+	let next = null;
+	if (typeof $metrix !== "undefined") try {
+		if (await $metrix.caniuse?.("app.locale")) {
+			const raw = await $metrix.system?.("app.locale");
+			if (raw) next = matchLocale(raw) ?? "en";
+		}
+	} catch {}
+	if (!next) next = detectLanguage();
 	if (next !== currentLocale.value) {
 		currentLocale.value = next;
-		$metrix.invalidate();
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
 	}
 }
 function tr(source) {
@@ -420,6 +432,13 @@ function percent(fraction) {
 		return `${s.endsWith(".0") ? s.slice(0, -2) : s}%`;
 	}
 	return "<0.1%";
+}
+function money(value) {
+	if (!Number.isFinite(value)) return "—";
+	const abs = Math.abs(value);
+	if (abs > 0 && abs < 100 && !Number.isInteger(value)) return value < 0 ? `-$${abs.toFixed(2)}` : `$${abs.toFixed(2)}`;
+	if (value < 0) return `-$${count(abs)}`;
+	return `$${count(value)}`;
 }
 function change(cur, prev) {
 	if (prev === 0 || Number.isNaN(prev)) return [0, false];
@@ -480,53 +499,163 @@ var COUNTRIES = {
 	CO: "Colombia",
 	PE: "Peru"
 };
-function countryName(code) {
-	if (code === "") return tr("Unknown");
-	return COUNTRIES[code.toUpperCase()] ?? code;
+var regionNamesCache = /* @__PURE__ */ new Map();
+function getRegionNames(locale) {
+	if (regionNamesCache.has(locale)) return regionNamesCache.get(locale) ?? null;
+	let formatter = null;
+	if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") try {
+		formatter = new Intl.DisplayNames([locale], { type: "region" });
+	} catch {
+		formatter = null;
+	}
+	regionNamesCache.set(locale, formatter);
+	return formatter;
 }
-function spanWindow(sp, now) {
-	const from = new Date(now);
+function countryName(code) {
+	const trimmed = code.trim();
+	if (trimmed === "") return tr("Unknown");
+	const upper = trimmed.toUpperCase();
+	if (/^[A-Z]{2}$/.test(upper)) try {
+		const localized = getRegionNames(currentLocale.value)?.of(upper);
+		if (localized && localized !== upper) return localized;
+	} catch {}
+	return COUNTRIES[upper] ?? trimmed;
+}
+var ZONE_RE = /^[A-Za-z0-9_/+.-]{1,64}$/;
+var dtfCache = /* @__PURE__ */ new Map();
+function getZoneFormatter(timeZone) {
+	let fmt = dtfCache.get(timeZone);
+	if (!fmt) {
+		fmt = new Intl.DateTimeFormat("en-US", {
+			timeZone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hourCycle: "h23"
+		});
+		dtfCache.set(timeZone, fmt);
+	}
+	return fmt;
+}
+function safeTimeZone(raw) {
+	const candidate = typeof raw === "string" ? raw.trim() : "";
+	if (candidate && ZONE_RE.test(candidate)) try {
+		getZoneFormatter(candidate);
+		return candidate;
+	} catch {}
+	return "UTC";
+}
+function activeTimeZone(timeZone) {
+	return safeTimeZone(timeZone ?? (typeof $metrix !== "undefined" ? $metrix.timeZone : void 0));
+}
+function zonedParts(ms, timeZone) {
+	const parts = getZoneFormatter(timeZone).formatToParts(new Date(ms));
+	let year = 1970;
+	let month = 1;
+	let day = 1;
+	let hour = 0;
+	let minute = 0;
+	let second = 0;
+	for (const part of parts) {
+		const value = Number(part.value);
+		if (part.type === "year") year = value;
+		else if (part.type === "month") month = value;
+		else if (part.type === "day") day = value;
+		else if (part.type === "hour") hour = value === 24 ? 0 : value;
+		else if (part.type === "minute") minute = value;
+		else if (part.type === "second") second = value;
+	}
+	return {
+		year,
+		month,
+		day,
+		hour,
+		minute,
+		second
+	};
+}
+function zonedOffsetMs(ms, timeZone) {
+	const p = zonedParts(ms, timeZone);
+	return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1e3) * 1e3;
+}
+function zonedWallClock(year, month, day, hour, minute, second, timeZone) {
+	const guess = Date.UTC(year, month - 1, day, hour, minute, second);
+	return guess - zonedOffsetMs(guess - zonedOffsetMs(guess, timeZone), timeZone);
+}
+function formatClock(ms, timeZone) {
+	if (!Number.isFinite(ms) || ms <= 0) return "";
+	const p = zonedParts(ms, activeTimeZone(timeZone));
+	return `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
+}
+function spanWindow(sp, now, timeZone) {
+	const tz = activeTimeZone(timeZone);
+	const nowMs = now.getTime();
 	const buckets = [];
 	if (sp.hours) {
-		from.setMinutes(0, 0, 0);
-		from.setHours(from.getHours() - (sp.n - 1));
+		const p = zonedParts(nowMs, tz);
+		const subMs = (nowMs % 1e3 + 1e3) % 1e3;
+		const curHourStart = nowMs - (p.minute * 6e4 + p.second * 1e3 + subMs);
+		for (let i = sp.n - 1; i >= 0; i--) buckets.push(/* @__PURE__ */ new Date(curHourStart - i * 36e5));
 	} else {
-		from.setHours(0, 0, 0, 0);
-		from.setDate(from.getDate() - (sp.n - 1));
-	}
-	for (let i = 0; i < sp.n; i++) {
-		const bucket = new Date(from);
-		if (sp.hours) bucket.setHours(from.getHours() + i);
-		else bucket.setDate(from.getDate() + i);
-		buckets.push(bucket);
+		const p = zonedParts(nowMs, tz);
+		for (let i = sp.n - 1; i >= 0; i--) {
+			const dayRef = new Date(Date.UTC(p.year, p.month - 1, p.day - i));
+			const midnight = zonedWallClock(dayRef.getUTCFullYear(), dayRef.getUTCMonth() + 1, dayRef.getUTCDate(), 0, 0, 0, tz);
+			buckets.push(new Date(midnight));
+		}
 	}
 	return [
-		from.getTime(),
-		now.getTime(),
+		buckets[0].getTime(),
+		nowMs,
 		buckets
 	];
 }
-function parseTime(raw) {
+function parseTime(raw, timeZone) {
 	if (raw == null) return null;
-	if (typeof raw === "number") return new Date(raw);
+	if (typeof raw === "number") return Number.isFinite(raw) ? new Date(raw) : null;
 	const s = String(raw).trim();
-	const parsed = new Date(s);
-	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
+	if (!s) return null;
+	if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+		const parsed = new Date(s);
+		return Number.isNaN(parsed.getTime()) ? null : parsed;
+	}
+	const tz = activeTimeZone(timeZone);
 	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
+	if (wall) return new Date(zonedWallClock(+wall[1], +wall[2], +wall[3], +wall[4], +wall[5], +(wall[6] || 0), tz));
 	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
-	return null;
+	if (dateOnly) return new Date(zonedWallClock(+dateOnly[1], +dateOnly[2], +dateOnly[3], 0, 0, 0, tz));
+	const fallback = new Date(s);
+	return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
-function bucketize(points, buckets, hours) {
+function bucketize(points, buckets, hours, timeZone) {
 	const out = Array.from({ length: buckets.length }, () => 0);
-	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	if (buckets.length === 0) return out;
+	const tz = activeTimeZone(timeZone);
+	const starts = buckets.map((bucket) => bucket.getTime());
+	const lastStart = starts[starts.length - 1];
+	let endMs;
+	if (hours) endMs = lastStart + 36e5;
+	else {
+		const lastParts = zonedParts(lastStart, tz);
+		const nextDay = new Date(Date.UTC(lastParts.year, lastParts.month - 1, lastParts.day + 1));
+		endMs = zonedWallClock(nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate(), 0, 0, 0, tz);
+	}
 	for (const point of points ?? []) {
-		const time = parseTime(point.x);
+		const time = parseTime(point.x, tz);
 		if (!time) continue;
-		const i = idx.get(key(time));
-		if (i !== void 0) out[i] += Number(point.y) || 0;
+		const ts = time.getTime();
+		if (ts < starts[0] || ts >= endMs) continue;
+		let lo = 0;
+		let hi = starts.length - 1;
+		while (lo < hi) {
+			const mid = lo + hi + 1 >> 1;
+			if (starts[mid] <= ts) lo = mid;
+			else hi = mid - 1;
+		}
+		out[lo] += Number(point.y) || 0;
 	}
 	return out;
 }
@@ -547,6 +676,28 @@ function loadConfig() {
 	return base;
 }
 var cfg = signal(loadConfig());
+var isLinux = () => typeof $metrix !== "undefined" && $metrix.platform === "linux";
+function normalizeDomain(raw) {
+	if (typeof raw !== "string") return "";
+	let text = raw.trim();
+	if (!text) return "";
+	if (/^https?:\/\//i.test(text)) try {
+		const parsed = new URL(text);
+		if (parsed.username || parsed.password) return "";
+		return parsed.host.toLowerCase();
+	} catch {
+		return "";
+	}
+	text = text.replace(/\/+$/, "");
+	if (!text || /[\s/?#@]/.test(text)) return "";
+	try {
+		const parsed = new URL(`https://${text}`);
+		if (parsed.username || parsed.password || parsed.pathname !== "/") return "";
+		return parsed.host.toLowerCase();
+	} catch {
+		return "";
+	}
+}
 var canNotchActivity = signal(false);
 var canNotchSetState = signal(false);
 var canNotchTransfer = signal(false);
@@ -554,6 +705,27 @@ var canOpenSettings = signal(false);
 var canShare = signal(false);
 var canShortcut = signal(false);
 var notchResult = signal(null);
+var notchTimer = null;
+function clearNotchTimer() {
+	if (notchTimer !== null) {
+		clearTimeout(notchTimer);
+		notchTimer = null;
+	}
+}
+function setNotchResult(next) {
+	clearNotchTimer();
+	notchResult.value = next;
+	if (next) {
+		const delay = Math.max(0, next.expiresAt - Date.now());
+		notchTimer = setTimeout(() => {
+			notchTimer = null;
+			if (notchResult.value?.id === next.id) {
+				notchResult.value = null;
+				if (typeof $metrix !== "undefined") $metrix.invalidate();
+			}
+		}, delay);
+	}
+}
 var desiredShortcut = "";
 var registeredShortcut = "";
 var syncingShortcut = false;
@@ -610,7 +782,7 @@ async function initCapabilities() {
 }
 function openHostSettings() {
 	try {
-		$metrix.settings?.open?.({ section: "inputs" });
+		Promise.resolve($metrix.settings?.open?.({ section: "inputs" })).catch(() => {});
 	} catch {}
 }
 function patchCfg(patch) {
@@ -655,10 +827,15 @@ var loadedAt = signal(0);
 var buckets = signal([]);
 var gen = 0;
 var controller = null;
+var refreshTimer = null;
 var rangeCache = /* @__PURE__ */ new Map();
 var configured = () => Boolean(session.apiKey);
 var sessionDomain = () => session.domain;
 var dashboardURL = () => "https://app.dub.co";
+function openSafeURL(raw) {
+	const safe = validURL(raw);
+	if (safe) $metrix.openURL(safe);
+}
 var linkDraft = signal("");
 var IDLE_LINK = {
 	phase: "idle",
@@ -667,8 +844,61 @@ var IDLE_LINK = {
 };
 var linkState = signal(IDLE_LINK);
 var linkController = null;
+var linkTimer = null;
+var externalController = null;
+var externalTimer = null;
+var externalSeq = 0;
 var draftRevision = 0;
 var clipboardEpoch = 0;
+function abortRefresh() {
+	if (refreshTimer !== null) {
+		clearTimeout(refreshTimer);
+		refreshTimer = null;
+	}
+	if (controller) {
+		controller.abort();
+		controller = null;
+	}
+}
+function abortLinkRequest() {
+	if (linkTimer !== null) {
+		clearTimeout(linkTimer);
+		linkTimer = null;
+	}
+	if (linkController) {
+		linkController.abort();
+		linkController = null;
+	}
+}
+function abortExternalRequest() {
+	if (externalTimer !== null) {
+		clearTimeout(externalTimer);
+		externalTimer = null;
+	}
+	if (externalController) {
+		externalController.abort();
+		externalController = null;
+	}
+}
+async function stop() {
+	gen++;
+	externalSeq++;
+	draftRevision++;
+	clipboardEpoch++;
+	abortRefresh();
+	abortLinkRequest();
+	abortExternalRequest();
+	clearNotchTimer();
+	loading.value = 0;
+	desiredShortcut = "";
+	if (registeredShortcut) {
+		const active = registeredShortcut;
+		registeredShortcut = "";
+		try {
+			await $metrix.unregisterShortcut?.(active);
+		} catch {}
+	}
+}
 function bumpClipboardEpoch() {
 	clipboardEpoch++;
 }
@@ -734,23 +964,22 @@ function editLink(value) {
 }
 function resetLink() {
 	clipboardEpoch++;
-	if (linkController) {
-		linkController.abort();
-		linkController = null;
-	}
+	externalSeq++;
+	abortLinkRequest();
+	abortExternalRequest();
 	draftRevision++;
 	batch(() => {
 		resetPanel();
 		linkDraft.value = "";
 		linkState.value = IDLE_LINK;
+		setNotchResult(null);
 	});
 }
 function initEndpoints(env) {
 	const inputs = env?.inputs ?? {};
 	const rawShortcut = inputs.shortenShortcut;
 	syncShortcut(typeof rawShortcut === "string" ? rawShortcut : "");
-	const rawDomain = inputs.domain;
-	const domain = (typeof rawDomain === "string" ? rawDomain : "").trim();
+	const domain = normalizeDomain(inputs.domain);
 	const apiKey = optionalSecret("apiKey").trim();
 	const key = `${domain}\n${apiKey}`;
 	if (key === session.key) return;
@@ -761,14 +990,12 @@ function initEndpoints(env) {
 	};
 	resetLink();
 	gen++;
-	if (controller) controller.abort();
-	controller = null;
+	abortRefresh();
 	rangeCache.clear();
 	batch(() => {
 		site.value = emptySite();
 		loadedAt.value = 0;
 		loading.value = 0;
-		notchResult.value = null;
 	});
 }
 function redact(msg, secret) {
@@ -777,6 +1004,8 @@ function redact(msg, secret) {
 }
 function httpError(status, body) {
 	if (status === 401) return tr("The API key was rejected.");
+	if (status === 403) return tr("This API key lacks permission for this action.");
+	if (status === 404) return tr("Domain or endpoint not found. Check your Dub domain setting.");
 	if (status === 429) return tr("Dub rate limit reached. Try again later.");
 	try {
 		const parsed = JSON.parse(body);
@@ -787,7 +1016,7 @@ function httpError(status, body) {
 async function analytics(params, signal) {
 	const query = new URLSearchParams(params);
 	if (session.domain) query.set("domain", session.domain);
-	query.set("timezone", $metrix.timeZone || "UTC");
+	query.set("timezone", safeTimeZone($metrix.timeZone));
 	const res = await fetch(`https://api.dub.co/analytics?${query.toString()}`, {
 		headers: { Authorization: `Bearer ${session.apiKey}` },
 		signal
@@ -847,10 +1076,10 @@ function launchRefresh() {
 }
 async function refresh() {
 	if (!configured()) return;
-	if (controller) controller.abort();
+	abortRefresh();
 	const ctl = new AbortController();
 	controller = ctl;
-	const timer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 2e4);
+	refreshTimer = setTimeout(() => ctl.abort(new Error(tr("The request timed out."))), 2e4);
 	const currentGen = ++gen;
 	const sp = SPANS[cfg.value.range];
 	const now = Date.now();
@@ -893,9 +1122,14 @@ async function refresh() {
 			return { clicks: metric((raw && typeof raw === "object" ? raw : null)?.clicks) };
 		})
 	]);
-	clearTimeout(timer);
+	if (controller === ctl) {
+		if (refreshTimer !== null) {
+			clearTimeout(refreshTimer);
+			refreshTimer = null;
+		}
+		controller = null;
+	}
 	if (currentGen !== gen) return;
-	controller = null;
 	const failed = res.find((item) => item.status === "rejected");
 	const prevSite = site.value;
 	const reason = failed?.reason;
@@ -958,11 +1192,14 @@ function setRange(index) {
 	patchCfg({ range: index });
 	const hit = rangeCache.get(index);
 	gen++;
-	if (controller) controller.abort();
-	controller = null;
+	abortRefresh();
+	const prevDay = site.value.day;
 	batch(() => {
 		loading.value = 0;
-		site.value = hit ? hit.site : emptySite();
+		site.value = hit ? hit.site : {
+			...emptySite(),
+			day: prevDay
+		};
 		buckets.value = hit ? hit.buckets : [];
 		loadedAt.value = hit ? hit.loadedAt : 0;
 	});
@@ -1013,7 +1250,7 @@ function shareShortLink(short) {
 	} catch {}
 }
 function notifyFallback(title, body) {
-	if (canNotchActivity.value || canNotchSetState.value) return;
+	if (!isLinux() && (canNotchActivity.value || canNotchSetState.value)) return;
 	if (typeof Notification !== "function") return;
 	try {
 		new Notification(title, {
@@ -1023,9 +1260,13 @@ function notifyFallback(title, body) {
 	} catch {}
 }
 async function shortenExternalURL(raw) {
-	const id = `short-${Date.now()}`;
+	abortExternalRequest();
+	const seq = ++externalSeq;
+	const sessionKey = session.key;
+	const isCurrent = () => seq === externalSeq && sessionKey === session.key;
+	const id = `short-${Date.now()}-${seq}`;
 	if (!configured()) {
-		notchResult.value = {
+		setNotchResult({
 			id,
 			phase: "error",
 			short: "",
@@ -1033,15 +1274,15 @@ async function shortenExternalURL(raw) {
 			copied: false,
 			error: tr("Not configured"),
 			expiresAt: Date.now() + 6e3
-		};
+		});
 		$metrix.invalidate();
-		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
+		if (!isLinux() && canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
 		notifyFallback("Dub", tr("Not configured"));
 		return;
 	}
 	const url = extractURL(raw);
 	if (!url) {
-		notchResult.value = {
+		setNotchResult({
 			id,
 			phase: "error",
 			short: "",
@@ -1049,13 +1290,13 @@ async function shortenExternalURL(raw) {
 			copied: false,
 			error: tr("No valid URL found."),
 			expiresAt: Date.now() + 6e3
-		};
+		});
 		$metrix.invalidate();
-		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 4e3 })?.catch(() => {});
+		if (!isLinux() && canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 4e3 })?.catch(() => {});
 		notifyFallback("Dub", tr("No valid URL found."));
 		return;
 	}
-	notchResult.value = {
+	setNotchResult({
 		id,
 		phase: "busy",
 		short: "",
@@ -1063,12 +1304,18 @@ async function shortenExternalURL(raw) {
 		copied: false,
 		error: "",
 		expiresAt: Date.now() + 15e3
-	};
+	});
 	$metrix.invalidate();
 	const ctl = new AbortController();
-	const timer = setTimeout(() => ctl.abort(), 15e3);
+	externalController = ctl;
+	let timedOut = false;
+	externalTimer = setTimeout(() => {
+		timedOut = true;
+		ctl.abort();
+	}, 15e3);
 	try {
 		const short = isServiceLink(url) ? url : await createLink(url, ctl.signal);
+		if (!isCurrent()) return;
 		let copied = false;
 		try {
 			await navigator.clipboard.writeText(short);
@@ -1076,6 +1323,7 @@ async function shortenExternalURL(raw) {
 		} catch {
 			copied = false;
 		}
+		if (!isCurrent()) return;
 		draftRevision++;
 		batch(() => {
 			resetPanel();
@@ -1085,7 +1333,7 @@ async function shortenExternalURL(raw) {
 				result: short,
 				error: copied ? "" : tr("Link created. Couldn't copy it. Click to copy again.")
 			};
-			notchResult.value = {
+			setNotchResult({
 				id,
 				phase: "done",
 				short,
@@ -1093,14 +1341,15 @@ async function shortenExternalURL(raw) {
 				copied,
 				error: "",
 				expiresAt: Date.now() + 1e4
-			};
+			});
 		});
 		$metrix.invalidate();
-		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 6e3 })?.catch(() => {});
+		if (!isLinux() && canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 6e3 })?.catch(() => {});
 		notifyFallback(`Dub · ${copied ? tr("Copied") : tr("Shorten URL")}`, short);
 	} catch (error) {
-		const message = ctl.signal.aborted ? tr("The request timed out. Try again.") : error instanceof Error ? error.message : String(error);
-		notchResult.value = {
+		if (!isCurrent()) return;
+		const message = timedOut ? tr("The request timed out. Try again.") : error instanceof Error ? error.message : String(error);
+		setNotchResult({
 			id,
 			phase: "error",
 			short: "",
@@ -1108,12 +1357,18 @@ async function shortenExternalURL(raw) {
 			copied: false,
 			error: message,
 			expiresAt: Date.now() + 8e3
-		};
+		});
 		$metrix.invalidate();
-		if (canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
+		if (!isLinux() && canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 5e3 })?.catch(() => {});
 		notifyFallback("Dub", message);
 	} finally {
-		clearTimeout(timer);
+		if (externalController === ctl) {
+			if (externalTimer !== null) {
+				clearTimeout(externalTimer);
+				externalTimer = null;
+			}
+			externalController = null;
+		}
 	}
 }
 async function handleShortcut() {
@@ -1162,7 +1417,7 @@ async function shortenLink() {
 	const current = () => key === session.key && revision === draftRevision;
 	const ctl = new AbortController();
 	linkController = ctl;
-	const timer = setTimeout(() => ctl.abort(), 15e3);
+	linkTimer = setTimeout(() => ctl.abort(), 15e3);
 	linkState.value = {
 		phase: "busy",
 		result: st.result,
@@ -1195,8 +1450,13 @@ async function shortenLink() {
 			};
 		}
 	} finally {
-		clearTimeout(timer);
-		if (linkController === ctl) linkController = null;
+		if (linkController === ctl) {
+			if (linkTimer !== null) {
+				clearTimeout(linkTimer);
+				linkTimer = null;
+			}
+			linkController = null;
+		}
 	}
 }
 // src/bridge.ts
@@ -1220,13 +1480,15 @@ try {
 } catch {}
 var root = doc.createElement("root");
 doc.body.appendChild(root);
-var pendingRender = false;
+var flushPending = null;
 options.debounceRendering = (cb) => {
-	if (pendingRender) return;
-	pendingRender = true;
+	if (flushPending) return;
+	flushPending = cb;
 	Promise.resolve().then(() => {
-		pendingRender = false;
-		cb();
+		const run = flushPending;
+		if (!run) return;
+		flushPending = null;
+		run();
 		if (typeof $metrix !== "undefined") $metrix.invalidate();
 	});
 };
@@ -1240,10 +1502,11 @@ function C(type, props, ...children) {
 		const value = props?.[key];
 		if (value === null || value === void 0) continue;
 		if (key === "key") {
+			scalar.key = value;
 			scalar.xkey = value;
 			continue;
 		}
-		if (typeof value === "boolean" || typeof value === "object") complex[key] = value;
+		if (typeof value === "boolean" || typeof value === "object" || typeof value === "number") complex[key] = value;
 		else scalar[key] = value;
 	}
 	if (Object.keys(complex).length > 0) {
@@ -1319,6 +1582,11 @@ function domToTree(el, usedProps) {
 	return node;
 }
 function renderRootChildren(vnode) {
+	if (flushPending) {
+		const run = flushPending;
+		flushPending = null;
+		run();
+	}
 	render$1(vnode, root);
 	const children = [];
 	const usedProps = /* @__PURE__ */ new Set();
@@ -1344,24 +1612,56 @@ var ICON = {
 	share: "ri:share-forward-line"
 };
 // src/views.ts
-var appearance = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+var matchMediaFn = globalThis.matchMedia;
+var appearance = matchMediaFn?.("(prefers-color-scheme: dark)");
+var motionQuery = matchMediaFn?.("(prefers-reduced-motion: reduce)");
 var dark = signal(Boolean(appearance?.matches));
-appearance?.addEventListener?.("change", () => {
-	dark.value = Boolean(appearance?.matches);
-	$metrix.invalidate();
-});
+var reducedMotion = signal(Boolean(motionQuery?.matches));
+var mediaListening = false;
+var onAppearanceChange = () => {
+	if (!appearance) return;
+	dark.value = appearance.matches;
+	if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+var onMotionChange = () => {
+	if (!motionQuery) return;
+	reducedMotion.value = motionQuery.matches;
+	if (typeof $metrix !== "undefined") $metrix.invalidate();
+};
+function startMediaListeners() {
+	if (mediaListening) return;
+	mediaListening = true;
+	if (appearance) {
+		dark.value = appearance.matches;
+		appearance.addEventListener?.("change", onAppearanceChange);
+	}
+	if (motionQuery) {
+		reducedMotion.value = motionQuery.matches;
+		motionQuery.addEventListener?.("change", onMotionChange);
+	}
+}
+function stopMediaListeners() {
+	if (!mediaListening) return;
+	mediaListening = false;
+	appearance?.removeEventListener?.("change", onAppearanceChange);
+	motionQuery?.removeEventListener?.("change", onMotionChange);
+}
+startMediaListeners();
 var K = {
 	get muted() {
-		return dark.value ? "#a0a0a8" : "#61616b";
+		return dark.value ? "#b0b0ba" : "#52525c";
 	},
 	get faint() {
-		return dark.value ? "#96969f" : "#686871";
+		return dark.value ? "#a8a8b3" : "#52525c";
+	},
+	get line() {
+		return dark.value ? "#ffffff1a" : "#12121c18";
 	},
 	get hover() {
-		return dark.value ? "#ffffff1a" : "#12121c0f";
+		return dark.value ? "#ffffff1a" : "#12121c12";
 	},
 	get press() {
-		return dark.value ? "#ffffff2e" : "#12121c1f";
+		return dark.value ? "#ffffff2e" : "#12121c22";
 	},
 	get up() {
 		return dark.value ? "#54ce98" : "#167551";
@@ -1371,6 +1671,9 @@ var K = {
 	},
 	get accent() {
 		return dark.value ? "#ffffff" : "#000000";
+	},
+	get onAccent() {
+		return dark.value ? "#000000" : "#ffffff";
 	},
 	get chart() {
 		return dark.value ? "#dadada" : "#404040";
@@ -1386,6 +1689,19 @@ var K = {
 	},
 	text: "text"
 };
+var NOTCH_K = {
+	text: "#f4f4f5",
+	muted: "#a8a8b3",
+	up: "#54ce98",
+	down: "#ff8079",
+	accent: "#ffffff"
+};
+var divider = () => C("Box", {
+	height: 1,
+	shrink: 0,
+	background: K.line,
+	fillWidth: true
+});
 var GUT = 16;
 var PANEL_W = 400;
 var TX = (text, props) => C("Text", props ?? {}, String(text));
@@ -1409,15 +1725,21 @@ var skeleton = (w, hgt, extra) => C("Box", {
 	background: K.hover,
 	...extra
 });
-function IconButton(props) {
-	const icon = props.busy ? C("Icon", {
-		name: props.name,
-		fontSize: 15,
-		width: 15,
-		height: 15,
+function spinIcon(name, size, color, busy, label) {
+	if (!busy || reducedMotion.value) return C(IconEl, {
+		name,
+		size,
+		color,
+		label
+	});
+	return C("Icon", {
+		name,
+		fontSize: size,
+		width: size,
+		height: size,
 		shrink: 0,
-		textColor: K.muted,
-		label: props.label,
+		textColor: color,
+		label,
 		keyframes: {
 			duration: 900,
 			repeat: -1,
@@ -1430,11 +1752,11 @@ function IconButton(props) {
 				rotate: 360
 			}]
 		}
-	}) : C(IconEl, {
-		name: props.name,
-		size: 15,
-		color: K.muted
 	});
+}
+function IconButton(props) {
+	const busy = Boolean(props.busy);
+	const icon = spinIcon(props.name, 15, K.muted, busy, busy ? props.label : void 0);
 	return C("ButtonBase", {
 		focusRingColor: K.accent,
 		width: 28,
@@ -1443,15 +1765,42 @@ function IconButton(props) {
 		radius: 7,
 		label: props.label,
 		tooltip: props.tip || props.label,
-		disabled: Boolean(props.busy),
-		tw: props.busy ? "opacity-60" : "cursor-pointer",
-		...props.busy ? {} : {
+		disabled: busy,
+		dimDisabled: false,
+		disabledStyle: { opacity: .6 },
+		cursor: busy ? "progress" : "pointer",
+		...busy ? {} : {
 			hover: { background: K.hover },
 			pressed: { background: K.press },
 			onClick: props.onClick
 		},
 		key: props.k
 	}, icon);
+}
+function actionButton(key, label, icon, onClick, { secondary = false, disabled = false, busy = false } = {}) {
+	const isDisabled = disabled || busy;
+	return C("ButtonBase", {
+		key,
+		label,
+		onClick,
+		disabled: isDisabled,
+		dimDisabled: false,
+		disabledStyle: { opacity: .5 },
+		height: 30,
+		padding: [0, 12],
+		gap: 6,
+		radius: 7,
+		fontSize: 12,
+		fontWeight: 600,
+		alignItems: "center",
+		background: secondary ? K.tint : K.accent,
+		textColor: secondary ? K.text : K.onAccent,
+		border: secondary ? [1, K.line] : void 0,
+		focusRingColor: K.accent,
+		cursor: busy ? "progress" : isDisabled ? "default" : "pointer",
+		hover: isDisabled ? void 0 : secondary ? { background: K.hover } : { opacity: .88 },
+		pressed: isDisabled ? void 0 : secondary ? { background: K.press } : { opacity: .76 }
+	}, spinIcon(icon, 14, secondary ? K.muted : K.onAccent, busy), TX(label, { noWrap: true }));
 }
 function Delta(props) {
 	const [fraction, ok] = change(props.cur, props.prev);
@@ -1502,6 +1851,7 @@ function RangePicker() {
 		const active = index === value;
 		return C("Part", {
 			name: "segment",
+			key: label,
 			index,
 			label,
 			width: 42,
@@ -1516,24 +1866,13 @@ function RangePicker() {
 		}, TX(label, {
 			fontSize: 12,
 			fontWeight: 600,
-			textColor: active ? dark.value ? "#000000" : "#ffffff" : K.muted
+			fontFeatures: "tnum",
+			textColor: active ? K.onAccent : K.muted
 		}));
 	})));
 }
 function SettingsButton() {
-	const label = tr("Open Settings");
-	return C("ButtonBase", {
-		key: "connect-open-settings",
-		label,
-		background: K.accent,
-		textColor: dark.value ? "#000000" : "#ffffff",
-		focusRingColor: K.accent,
-		tw: "flex-row items-center gap-1.5 h-8 rounded-lg px-3 cursor-pointer hover:opacity-90 active:opacity-80",
-		onClick: openHostSettings
-	}, C(IconEl, { name: "ri:settings-3-line" }), TX(label, {
-		fontSize: 13,
-		fontWeight: 600
-	}));
+	return actionButton("connect-open-settings", tr("Open Settings"), "ri:settings-3-line", openHostSettings);
 }
 function Problem(props) {
 	return C("Column", {
@@ -1565,21 +1904,9 @@ function Problem(props) {
 			0,
 			0
 		]
-	}, C(IconButton, {
-		k: "retry",
-		name: ICON.refresh,
-		label: tr("Try again"),
-		busy: loading.value > 0,
-		onClick: launchRefresh
-	}), canOpenSettings.value ? C(IconButton, {
-		k: "open-settings",
-		name: "ri:settings-3-line",
-		label: tr("Open Settings"),
-		onClick: openHostSettings
-	}) : null));
+	}, actionButton("retry", tr("Try again"), ICON.refresh, launchRefresh, { busy: loading.value > 0 }), canOpenSettings.value ? actionButton("open-settings", tr("Open Settings"), "ri:settings-3-line", openHostSettings, { secondary: true }) : null));
 }
 var ratio = (a, b) => b ? a / b : 0;
-var money = (value) => `$${count(value)}`;
 function metricCells(s) {
 	const { cur, prev } = s;
 	return [
@@ -1669,6 +1996,9 @@ function DetailChart(props) {
 		fillWidth: true,
 		minWidth: 0,
 		hover: true,
+		focusRingColor: K.accent,
+		...reducedMotion.value ? { appear: false } : {},
+		theme: { appearDuration: reducedMotion.value ? 0 : 200 },
 		label: tr(SPANS[cfg.value.range].hours ? "Clicks by hour" : "Clicks by day"),
 		series: [{
 			name: tr("Clicks"),
@@ -1718,8 +2048,10 @@ function Breakdown(props) {
 	}) : rows.map((row, i) => {
 		const topY = Math.max(Number(rows[0].y) || 0, 1);
 		const share = Math.max(0, Math.min(100, (Number(row.y) || 0) / topY * 100));
+		const display = String(row.x || tr("Unknown"));
+		const tip = row.tip && row.tip !== display ? row.tip : display.length > 24 ? display : void 0;
 		return C("Box", {
-			key: i,
+			key: `${i}:${display}`,
 			height: 28
 		}, C("Box", {
 			absolute: true,
@@ -1741,12 +2073,12 @@ function Breakdown(props) {
 			gap: 8,
 			alignItems: "center",
 			fontSize: 12
-		}, TX(String(row.x || tr("Unknown")), {
+		}, TX(display, {
 			singleLine: true,
 			minWidth: 0,
 			grow: 1,
 			shrink: 1,
-			tooltip: row.tip || String(row.x)
+			tooltip: tip
 		}), TX(count(row.y), {
 			fontFeatures: "tnum",
 			fontWeight: 500,
@@ -1855,9 +2187,11 @@ function LinkComposer() {
 		focusRingColor: K.accent,
 		caretColor: K.accent,
 		selectionColor: K.accent + "38",
-		tw: "px-1 disabled:opacity-60",
+		padding: [0, 4],
 		value: linkDraft.value,
 		disabled: busy,
+		dimDisabled: false,
+		disabledStyle: { opacity: .6 },
 		onChange: editLink,
 		shortcuts: {
 			Down: () => moveLink(1),
@@ -1873,7 +2207,9 @@ function LinkComposer() {
 		shrink: 0,
 		focusRingColor: K.accent,
 		disabled,
-		tw: disabled ? "opacity-50" : "cursor-pointer",
+		dimDisabled: false,
+		disabledStyle: { opacity: .5 },
+		cursor: busy ? "progress" : disabled ? "default" : "pointer",
 		...disabled ? {} : {
 			hover: { background: K.hover },
 			pressed: { background: K.press },
@@ -1881,16 +2217,12 @@ function LinkComposer() {
 		},
 		label: copy ? tr("Copy short link") : tr("Shorten URL"),
 		tooltip: copied ? tr("Copied") : copy ? tr("Copy short link") : tr("Shorten and copy")
-	}, C(IconEl, {
-		name: busy ? ICON.refresh : copied ? ICON.check : copy ? "ri:file-copy-line" : "ri:arrow-right-line",
-		size: 17,
-		color: copied ? K.up : K.accent
-	})));
+	}, spinIcon(busy ? ICON.refresh : copied ? ICON.check : copy ? "ri:file-copy-line" : "ri:arrow-right-line", 17, copied ? K.up : K.accent, busy)));
 }
 function LinkList() {
 	const s = site.value;
 	const rows = commandLinks.value;
-	const selected = activeLink() || rows[0]?.url;
+	const selected = activeLink();
 	const busy = linkState.value.phase === "busy";
 	return C("Scroll", {
 		key: "commands-" + cfg.value.range,
@@ -1935,7 +2267,10 @@ function LinkList() {
 			focusRingColor: K.accent,
 			focusRingOffset: -2,
 			disabled: busy,
-			tw: `flex-row items-center ${busy ? "opacity-60" : "cursor-pointer"}`,
+			dimDisabled: false,
+			disabledStyle: { opacity: .6 },
+			cursor: busy ? "progress" : "pointer",
+			tw: "flex-row items-center",
 			padding: [0, 10],
 			gap: 10,
 			...current ? {
@@ -1979,11 +2314,7 @@ function Preview() {
 		grow: 1,
 		gap: 10,
 		alignItems: "center"
-	}, C(IconEl, {
-		name: busy ? ICON.refresh : st.error ? ICON.alert : ICON.check,
-		size: 18,
-		color: st.error ? K.down : K.accent
-	}), C("Column", {
+	}, spinIcon(busy ? ICON.refresh : st.error ? ICON.alert : ICON.check, 18, st.error ? K.down : K.accent, busy), C("Column", {
 		grow: 1,
 		shrink: 1,
 		minWidth: 0,
@@ -1991,7 +2322,6 @@ function Preview() {
 	}, TX(busy ? result || draftIsShort() ? tr("Copy short link") : tr("Shortening…") : st.error || tr("Copied"), {
 		fontSize: 12,
 		textColor: st.error ? K.down : K.muted,
-		tooltip: st.error || void 0,
 		wrap: true
 	}), result ? TX(result, {
 		fontWeight: 600,
@@ -2038,8 +2368,9 @@ function Preview() {
 		gridStyle: "dashed",
 		appear: false,
 		hover: true,
+		focusRingColor: K.accent,
 		barRadius: 1,
-		label: tr("Clicks"),
+		label: tr(SPANS[cfg.value.range].hours ? "Clicks by hour" : "Clicks by day"),
 		series: [{
 			name: tr("Clicks"),
 			color: K.chart,
@@ -2081,6 +2412,7 @@ function Footer() {
 		textColor: K.muted,
 		fontSize: 11
 	}, C("ButtonBase", {
+		key: "open-dashboard",
 		label: tr("Open in Dub"),
 		tooltip: sessionDomain() || dashboardURL(),
 		height: 28,
@@ -2091,7 +2423,7 @@ function Footer() {
 		tw: "flex-row items-center cursor-pointer",
 		hover: { background: K.hover },
 		pressed: { background: K.press },
-		onClick: () => $metrix.openURL(dashboardURL())
+		onClick: () => openSafeURL(dashboardURL())
 	}, C(IconEl, {
 		svg: BRAND,
 		size: 14,
@@ -2130,7 +2462,7 @@ function SitePage() {
 	const failed = s.loaded && s.err && !s.statsAvailable && !s.seriesAvailable && !s.links?.length;
 	return [
 		C(LinkComposer),
-		C("Divider"),
+		divider(),
 		C("Row", {
 			height: 46,
 			padding: [
@@ -2157,8 +2489,8 @@ function SitePage() {
 		!details && (!failed || linkState.value.result || linkState.value.error || linkState.value.phase === "busy") ? C("Column", {
 			shrink: 0,
 			gap: 0
-		}, C("Box", { height: 8 }), C("Divider"), C(Preview)) : null,
-		C("Divider"),
+		}, C("Box", { height: 8 }), divider(), C(Preview)) : null,
+		divider(),
 		C(Footer)
 	];
 }
@@ -2178,9 +2510,11 @@ function Mark(props) {
 	}));
 }
 function ConnectPage() {
-	return C("Column", {
+	return C("Scroll", {
+		key: "setup",
 		grow: 1,
 		minHeight: 0,
+		fillWidth: true,
 		gap: 4,
 		padding: [
 			28,
@@ -2244,6 +2578,15 @@ function panelTree() {
 				},
 				"CmdOrCtrl+4": () => {
 					if (configured()) setRange(3);
+				},
+				Escape: () => {
+					if (!configured()) return;
+					if (showDetails.value) {
+						showDetails.value = false;
+						return;
+					}
+					const st = linkState.value;
+					if (st.phase !== "busy" && (st.result || st.error || st.phase !== "idle")) editLink(st.result ? "" : linkDraft.value);
 				}
 			}
 		},
@@ -2309,12 +2652,13 @@ function compactLabel(text, limit) {
 	return text.slice(0, limit - end - 1) + "…" + text.slice(-end);
 }
 function widgetTrend(values, type, height) {
-	if (!values || values.length < 2) return null;
+	if (!values || values.length < 2) return widgetNode("Box", { height: height ?? 30 });
 	const step = Math.ceil(values.length / 60);
 	const points = [];
 	for (let i = 0; i < values.length; i += step) points.push(values.slice(i, i + step).reduce((a, b) => a + (b || 0), 0));
 	return widgetNode("Chart", {
 		type,
+		label: tr(SPANS[cfg.value.range].hours ? "Clicks by hour" : "Clicks by day"),
 		...height ? { height } : {},
 		series: [{
 			color: Math.max(...points) > 0 ? K.chart : "secondary",
@@ -2341,11 +2685,14 @@ function widgetData() {
 		chart: "bar",
 		ranks: s.links,
 		rankTitle: tr("Top links"),
-		rankUnit: tr("Clicks")
+		rankUnit: tr("Clicks"),
+		updatedAt: loadedAt.value
 	};
 }
 function widgetSummary(family, d) {
 	const square = family === ($metrix.platform === "windows" ? "medium" : "small");
+	const snapshot = d.ready ? formatClock(d.updatedAt) : "";
+	const rangeCaption = snapshot ? `${SPANS[cfg.value.range].label} · ${snapshot}` : SPANS[cfg.value.range].label;
 	const heading = widgetNode("Row", {
 		gap: 6,
 		alignItems: "center"
@@ -2356,7 +2703,7 @@ function widgetSummary(family, d) {
 		fontSize: 13,
 		fontWeight: 600,
 		maxLines: 1
-	}), widgetNode("Spacer"), widgetText(SPANS[cfg.value.range].label, {
+	}), widgetNode("Spacer"), widgetText(rangeCaption, {
 		fontSize: 11,
 		fontWeight: 600,
 		color: "secondary"
@@ -2409,6 +2756,7 @@ function notchAction(key, name, label, onClick) {
 var notchText = (text, props) => widgetNode("Text", {
 	fontSize: 12,
 	singleLine: true,
+	textColor: NOTCH_K.text,
 	...props
 }, String(text));
 var notchMark = (size) => widgetNode("Icon", {
@@ -2416,7 +2764,7 @@ var notchMark = (size) => widgetNode("Icon", {
 	width: size,
 	height: size,
 	fontSize: size,
-	textColor: "text"
+	textColor: NOTCH_K.text
 });
 function activeNotchResult() {
 	const res = notchResult.value;
@@ -2432,7 +2780,7 @@ function notchExpanded(res) {
 			fillWidth: true
 		}, notchMark(18), notchText(tr("Shortening…"), {
 			fontSize: 12,
-			textColor: "#a0a0a8",
+			textColor: NOTCH_K.muted,
 			grow: 1
 		}));
 		if (res.phase === "error") return widgetNode("Row", {
@@ -2445,10 +2793,10 @@ function notchExpanded(res) {
 			width: 16,
 			height: 16,
 			fontSize: 16,
-			textColor: "#ff8079"
+			textColor: NOTCH_K.down
 		}), notchText(res.error, {
 			fontSize: 12,
-			textColor: "#ff8079",
+			textColor: NOTCH_K.down,
 			grow: 1,
 			minWidth: 0
 		}));
@@ -2468,14 +2816,16 @@ function notchExpanded(res) {
 		}), res.copied ? notchText(tr("Copied"), {
 			fontSize: 11,
 			fontWeight: 500,
-			textColor: "#54ce98"
+			textColor: NOTCH_K.up
 		}) : null), widgetNode("Row", {
 			gap: 8,
 			alignItems: "center",
 			fillWidth: true
-		}, notchAction("notch-copy", "ri:file-copy-line", tr("Copy"), () => void copyShortLink(res.short)), canShare.value ? notchAction("notch-share", ICON.share, tr("Share"), () => shareShortLink(res.short)) : null, notchAction("notch-open", ICON.external, tr("Open"), () => $metrix.openURL(res.short))));
+		}, notchAction("notch-copy", "ri:file-copy-line", tr("Copy"), () => void copyShortLink(res.short)), canShare.value ? notchAction("notch-share", ICON.share, tr("Share"), () => shareShortLink(res.short)) : null, notchAction("notch-open", ICON.external, tr("Open"), () => openSafeURL(res.short))));
 	}
 	const day = site.value.day;
+	const ready = configured();
+	const hint = !ready ? tr("Open Dub to configure your account.") : canNotchTransfer.value ? tr("Drop a URL here to shorten") : tr("Open Dub to shorten links.");
 	return widgetNode("Column", {
 		gap: 6,
 		padding: [12, 14],
@@ -2489,26 +2839,36 @@ function notchExpanded(res) {
 		fontWeight: 600,
 		grow: 1,
 		minWidth: 0
-	}), configured() && day !== null ? notchText(fill(tr(day === 1 ? "{n} click in 24 hours" : "{n} clicks in 24 hours"), { n: count(day) }), {
+	}), ready && day !== null ? notchText(fill(tr(day === 1 ? "{n} click in 24 hours" : "{n} clicks in 24 hours"), { n: count(day) }), {
 		fontSize: 11,
-		textColor: "#a0a0a8"
-	}) : null), notchText(tr("Drop a URL here to shorten"), {
+		fontFeatures: "tnum",
+		textColor: NOTCH_K.muted
+	}) : null), notchText(hint, {
 		fontSize: 11,
-		textColor: "#a0a0a8"
+		textColor: NOTCH_K.muted,
+		singleLine: false
 	}));
 }
 function notchTree() {
 	const res = activeNotchResult();
 	const day = site.value.day;
-	const trailingText = res ? res.phase === "busy" ? "…" : res.phase === "error" ? "!" : res.copied ? tr("Copied") : tr("Copy") : configured() && day !== null ? count(day) : null;
+	const ready = configured();
+	const trailing = res ? widgetNode("Icon", {
+		name: res.phase === "busy" ? ICON.refresh : res.phase === "error" ? ICON.alert : res.copied ? ICON.check : "ri:file-copy-line",
+		width: 14,
+		height: 14,
+		fontSize: 14,
+		textColor: res.phase === "error" ? NOTCH_K.down : res.phase === "done" ? NOTCH_K.up : NOTCH_K.muted,
+		label: res.phase === "busy" ? tr("Shortening…") : res.phase === "error" ? res.error : res.copied ? tr("Copied") : tr("Copy")
+	}) : ready && day !== null ? notchText(count(day), {
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		textColor: NOTCH_K.text
+	}) : null;
 	return {
 		compact: {
 			leading: notchMark(16),
-			trailing: trailingText === null ? null : notchText(trailingText, {
-				fontWeight: 600,
-				fontFeatures: "tnum",
-				textColor: res?.phase === "error" ? "#ff8079" : res?.phase === "done" ? "#54ce98" : "text"
-			})
+			trailing
 		},
 		minimal: notchMark(15),
 		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(res) : void 0,
@@ -2516,7 +2876,7 @@ function notchTree() {
 			id: res.id,
 			expiresAt: res.expiresAt
 		} } : {},
-		...canNotchTransfer.value ? {
+		...ready && canNotchTransfer.value ? {
 			transferFormats: ["text/uri-list", "text/plain"],
 			onTransferDrop: handleTransferDrop
 		} : {}
@@ -2543,6 +2903,7 @@ function trayTree() {
 // src/index.ts
 async function scheduled(env) {
 	initEndpoints(env);
+	await initCapabilities();
 	if (!env.reason || env.reason === "initial") await refresh();
 	else launchRefresh();
 }
@@ -2552,7 +2913,7 @@ function render(env) {
 	return {
 		tray: trayTree(),
 		panel: panelTree(),
-		notch: notchTree(),
+		...isLinux() ? {} : { notch: notchTree() },
 		widget: {
 			small: widgetSummary("small", data),
 			medium: widgetSummary("medium", data),
@@ -2564,7 +2925,13 @@ async function event(name, payload) {
 	if (payload?.inputs) initEndpoints({ inputs: payload.inputs });
 	if (name === "lifecycle") {
 		if (payload?.type === "start") {
+			startMediaListeners();
 			await Promise.all([initLocale(), initCapabilities()]);
+			return;
+		}
+		if (payload?.type === "stop") {
+			await stop();
+			stopMediaListeners();
 			return;
 		}
 		if (payload?.type === "collapse") bumpClipboardEpoch();

@@ -22,6 +22,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "无法加载统计数据",
     Countries: "国家/地区",
     Direct: "直接访问",
+    "Domain or endpoint not found. Check your Dub domain setting.":
+      "未找到对应域名或接口，请检查 Dub 域名设置。",
     "Drop a URL here to shorten": "将链接拖放到此处即可缩短",
     "Dub rate limit reached. Try again later.": "已达到 Dub 速率限制，请稍后重试。",
     "Dub request failed: HTTP {status}": "Dub 请求失败：HTTP {status}",
@@ -32,7 +34,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Leads: "潜在客户",
     "Link created. Couldn't copy it. Click to copy again.":
       "链接已创建，但无法复制。点击再次复制。",
-    Links: "链接",
     "Loading Dub…": "正在加载 Dub…",
     "Loading statistics…": "正在加载统计数据…",
     "No valid URL found.": "未找到有效的链接。",
@@ -40,6 +41,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Open: "打开",
     "Open Dub": "打开 Dub",
     "Open Dub to configure your account.": "打开 Dub 看板以配置账户。",
+    "Open Dub to shorten links.": "打开 Dub 看板即可缩短链接。",
     "Open Settings": "打开设置",
     "Open in Dub": "在 Dub 中打开",
     "Paste a URL": "粘贴链接",
@@ -55,6 +57,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Shorten and copy": "缩短并复制",
     "Shortening…": "正在缩短…",
     "The API key was rejected.": "API 密钥被拒绝。",
+    "This API key lacks permission for this action.": "此 API 密钥缺少执行该操作的权限。",
     "The request timed out.": "请求超时。",
     "The request timed out. Try again.": "请求超时，请重试。",
     "Top links": "热门链接",
@@ -86,6 +89,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "無法載入統計資料",
     Countries: "國家/地區",
     Direct: "直接造訪",
+    "Domain or endpoint not found. Check your Dub domain setting.":
+      "找不到對應網域或端點，請檢查 Dub 網域設定。",
     "Drop a URL here to shorten": "將網址拖放到此處即可縮短",
     "Dub rate limit reached. Try again later.": "已達到 Dub 速率限制，請稍後再試。",
     "Dub request failed: HTTP {status}": "Dub 請求失敗：HTTP {status}",
@@ -96,7 +101,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Leads: "潛在客戶",
     "Link created. Couldn't copy it. Click to copy again.":
       "連結已建立，但無法拷貝。按一下再次拷貝。",
-    Links: "連結",
     "Loading Dub…": "正在載入 Dub…",
     "Loading statistics…": "正在載入統計資料…",
     "No valid URL found.": "找不到有效的網址。",
@@ -104,6 +108,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Open: "開啟",
     "Open Dub": "開啟 Dub",
     "Open Dub to configure your account.": "開啟 Dub 看板以設定帳號。",
+    "Open Dub to shorten links.": "開啟 Dub 看板即可縮短連結。",
     "Open Settings": "開啟設定",
     "Open in Dub": "在 Dub 中開啟",
     "Paste a URL": "貼上網址",
@@ -119,6 +124,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Shorten and copy": "縮短並拷貝",
     "Shortening…": "正在縮短…",
     "The API key was rejected.": "API 金鑰遭拒。",
+    "This API key lacks permission for this action.": "此 API 金鑰缺少執行該操作的權限。",
     "The request timed out.": "請求逾時。",
     "The request timed out. Try again.": "請求逾時，請再試一次。",
     "Top links": "熱門連結",
@@ -150,6 +156,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "統計を読み込めません",
     Countries: "国/地域",
     Direct: "直接",
+    "Domain or endpoint not found. Check your Dub domain setting.":
+      "ドメインまたはエンドポイントが見つかりません。Dub のドメイン設定を確認してください。",
     "Drop a URL here to shorten": "URL をここにドロップして短縮",
     "Dub rate limit reached. Try again later.":
       "Dub のレート制限に達しました。しばらくしてから再試行してください。",
@@ -161,7 +169,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Leads: "リード",
     "Link created. Couldn't copy it. Click to copy again.":
       "リンクを作成しましたが、コピーできませんでした。クリックしてもう一度コピーしてください。",
-    Links: "リンク",
     "Loading Dub…": "Dub を読み込み中…",
     "Loading statistics…": "統計を読み込み中…",
     "No valid URL found.": "有効な URL が見つかりません。",
@@ -169,6 +176,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Open: "開く",
     "Open Dub": "Dub を開く",
     "Open Dub to configure your account.": "Dub を開いてアカウントを設定してください。",
+    "Open Dub to shorten links.": "Dub を開いてリンクを短縮してください。",
     "Open Settings": "設定を開く",
     "Open in Dub": "Dub で開く",
     "Paste a URL": "URL を貼り付け",
@@ -184,6 +192,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Shorten and copy": "短縮してコピー",
     "Shortening…": "短縮中…",
     "The API key was rejected.": "API キーが拒否されました。",
+    "This API key lacks permission for this action.":
+      "この API キーにはこの操作の権限がありません。",
     "The request timed out.": "リクエストがタイムアウトしました。",
     "The request timed out. Try again.":
       "リクエストがタイムアウトしました。もう一度お試しください。",
@@ -216,6 +226,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Couldn't load stats": "통계를 불러올 수 없습니다",
     Countries: "국가/지역",
     Direct: "직접",
+    "Domain or endpoint not found. Check your Dub domain setting.":
+      "도메인 또는 엔드포인트를 찾을 수 없습니다. Dub 도메인 설정을 확인하세요.",
     "Drop a URL here to shorten": "URL을 여기에 놓아 줄이기",
     "Dub rate limit reached. Try again later.":
       "Dub 요청 한도에 도달했습니다. 나중에 다시 시도하세요.",
@@ -227,7 +239,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Leads: "리드",
     "Link created. Couldn't copy it. Click to copy again.":
       "링크를 만들었지만 복사하지 못했습니다. 클릭해 다시 복사하세요.",
-    Links: "링크",
     "Loading Dub…": "Dub를 불러오는 중…",
     "Loading statistics…": "통계를 불러오는 중…",
     "No valid URL found.": "유효한 URL을 찾을 수 없습니다.",
@@ -235,6 +246,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     Open: "열기",
     "Open Dub": "Dub 열기",
     "Open Dub to configure your account.": "Dub를 열어 계정을 설정하세요.",
+    "Open Dub to shorten links.": "Dub를 열어 링크를 줄이세요.",
     "Open Settings": "설정 열기",
     "Open in Dub": "Dub에서 열기",
     "Paste a URL": "URL 붙여넣기",
@@ -250,6 +262,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Shorten and copy": "줄이고 복사",
     "Shortening…": "줄이는 중…",
     "The API key was rejected.": "API 키가 거부되었습니다.",
+    "This API key lacks permission for this action.":
+      "이 API 키에는 이 작업에 대한 권한이 없습니다.",
     "The request timed out.": "요청 시간이 초과되었습니다.",
     "The request timed out. Try again.": "요청 시간이 초과되었습니다. 다시 시도하세요.",
     "Top links": "인기 링크",
@@ -265,7 +279,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
 };
 
 export function matchLocale(tag: string): Locale | null {
-  const lower = tag.trim().toLowerCase().replaceAll("_", "-");
+  const lower = tag.trim().toLowerCase().split(".")[0].replaceAll("_", "-");
   if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
   if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
   if (/^ja(?:-|$)/.test(lower)) return "ja";
@@ -291,13 +305,21 @@ function detectLanguage(): Locale {
 export const currentLocale = signal<Locale>(detectLanguage());
 
 export async function initLocale(): Promise<void> {
-  if (typeof $metrix === "undefined" || !(await $metrix.caniuse?.("app.locale"))) return;
-  const raw = await $metrix.system?.("app.locale");
-  if (!raw) return;
-  const next = matchLocale(raw) ?? "en";
+  let next: Locale | null = null;
+  if (typeof $metrix !== "undefined") {
+    try {
+      if (await $metrix.caniuse?.("app.locale")) {
+        const raw = await $metrix.system?.("app.locale");
+        if (raw) next = matchLocale(raw) ?? "en";
+      }
+    } catch {
+      // Fall back to navigator languages when host locale APIs fail.
+    }
+  }
+  if (!next) next = detectLanguage();
   if (next !== currentLocale.value) {
     currentLocale.value = next;
-    $metrix.invalidate();
+    if (typeof $metrix !== "undefined") $metrix.invalidate();
   }
 }
 
